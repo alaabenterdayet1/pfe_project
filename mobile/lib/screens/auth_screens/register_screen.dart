@@ -2,9 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile/widgets/login_widgets/login_SqareTile_widdget.dart';
 import 'package:mobile/widgets/signup_widgets/signup_button_widgets.dart';
-import '../widgets/signup_widgets/signup_widgets.dart';
+import '../../services/google_sign in_services.dart';
+import '../../widgets/signup_widgets/signup_widgets.dart';
 import 'login_screen.dart'; // Importer la page de connexion
-import '../services/auth_service.dart';
+import '../../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -140,7 +141,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       children: [
                         MyTextField(
                           controller: _rePasswordController,
-                          hintText: 'Mot de passe',
+                          hintText: 'Confirmer le mot de passe',
                           obscureText: _isObscureRePassword,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -200,8 +201,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 50),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        SquareTile(imagePath: 'images/google.png'),
+                      children:  [
+                        GestureDetector(
+                          onTap: signInWithGoogle,
+                          child: SquareTile(
+                              imagePath: 'images/google.png'
+                          ),
+                        ),
                         SizedBox(width: 25),
                         SquareTile(imagePath: 'images/apple.png')
                       ],

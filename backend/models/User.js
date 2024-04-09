@@ -23,8 +23,12 @@ const userSchema = new mongoose.Schema({
     default: "user",
   },
   profile:{
-    type: String
+    type: String,
+    unique: true,
 
+  },googleId: {
+    type: String,
+    required: true
   }
 
 }

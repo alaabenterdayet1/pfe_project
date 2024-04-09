@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../models/user.dart';
-import '../services/api_service.dart';
-import 'add_user_screen.dart';
+import '../../models/user.dart';
+import '../../services/api_service.dart';
+import '../principals_screens/add_user_screen.dart';
 
 class UsersScreen extends StatefulWidget {
   @override

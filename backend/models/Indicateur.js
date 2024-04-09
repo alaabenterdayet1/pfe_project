@@ -1,0 +1,29 @@
+import mongoose from 'mongoose';
+
+const indicateurSchema = new mongoose.Schema({
+  temperature: {
+    type: Number,
+    required: [true, "Temperature is required"]
+  },
+  pH: {
+    type: Number,
+    required: [true, "pH is required"]
+  },
+  nitrate: {
+    type: Number,
+    required: [true, "Nitrate is required"]
+  },
+  nitrite: {
+    type: Number,
+    required: [true, "Nitrite is required"]
+  },
+  salt: {
+    type: Number,
+    required: [true, "Salt is required"]
+  },
+  bassin: { type: mongoose.Schema.Types.ObjectId, ref: 'Bassin' }
+}, { timestamps: true });
+
+const IndicateurModel = mongoose.model("Indicateur", indicateurSchema);
+
+export { IndicateurModel };

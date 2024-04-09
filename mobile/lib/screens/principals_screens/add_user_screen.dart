@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/user.dart';
-import '../services/api_service.dart';
+import '../../models/user.dart';
+import '../../services/api_service.dart';
 
 
 class AddUserScreen extends StatefulWidget {
@@ -101,6 +101,7 @@ class _AddUserScreenState extends State<AddUserScreen> {
         email: _emailController.text.trim(),
         role: _roleController.text.trim(),
         password: _passwordController.text.trim(),
+        profile: _usernameController.text.trim(),
         active: true, // You may need to handle active status separately
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),

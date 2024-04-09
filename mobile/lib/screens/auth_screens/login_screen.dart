@@ -1,12 +1,15 @@
 import 'dart:ffi';
-
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
-import '../widgets/login_widgets/login_SqareTile_widdget.dart';
+import 'package:mobile/screens/auth_screens/reset_password.dart';
+import 'package:mobile/screens/indicateur_screen.dart';
+import '../../services/auth_service.dart';
+import '../../services/google_sign in_services.dart';
+import '../../widgets/login_widgets/login_SqareTile_widdget.dart';
+import '../principals_screens/page1/principal_screen.dart';
 import 'register_screen.dart';
 import 'package:mobile/widgets/login_widgets/login_widgets.dart';
 import 'package:mobile/widgets/login_widgets/login_button_widgets.dart';
-import 'package:mobile/screens/users_screen.dart';
+import 'package:mobile/screens/auth_screens/users_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -45,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         if (loginResult.containsKey('token')) {
           Navigator.pushReplacement(
-              context, MaterialPageRoute(builder: (context) => UsersScreen()));
+              context, MaterialPageRoute(builder: (context) =>  IndicateursPage()));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Invalid credentials')));
@@ -59,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
         });
       }
     }
-  }
+  } 
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
               padding: const EdgeInsets.all(20.0),
               child: Form(
                 key: _formKey,
-                autovalidateMode: AutovalidateMode.always, // Add this line
+                autovalidateMode: AutovalidateMode.always,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -100,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
-                   const SizedBox(height: 25),
+                    const SizedBox(height: 25),
                     Stack(
                       alignment: Alignment.centerRight,
                       children: [
@@ -137,9 +140,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Text(
-                            'Mot de passe oublié?',
-                            style: TextStyle(color: Colors.grey[600]),
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => PasswordResetScreen()));
+                            },
+                            child: Text(
+                              'Mot de passe oublié?',
+                              style: TextStyle(color: Colors.grey[600]),
+                            ),
                           ),
                         ],
                       ),
@@ -179,8 +187,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 50),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        SquareTile(imagePath: 'images/google.png'),
+                      children:  [
+                        GestureDetector(
+                          onTap: signInWithGoogle,
+                          child: SquareTile(
+                            imagePath: 'images/google.png'
+                          ),
+                        ),
                         SizedBox(width: 25),
                         SquareTile(imagePath: 'images/apple.png')
                       ],

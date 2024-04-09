@@ -56,4 +56,6 @@ class AuthService {
       throw Exception('An error: $error');
     }
   }
+
+  authenticateWithGoogle() {}
 }

@@ -3,7 +3,7 @@ class User {
   final String username;
   final String email;
   final String password;
-
+ final String profile;
   final String role;
   final bool active;
   final DateTime createdAt;
@@ -14,6 +14,7 @@ class User {
     required this.username,
     required this.email,
     required this.password,
+    required this.profile,
     required this.role,
     required this.active,
     required this.createdAt,
@@ -27,7 +28,7 @@ class User {
         username: json['username'] ?? '',
         email: json['email'] ?? '',
         password: json['password'] ?? '',
-
+        profile: json['profile'] ?? '',
         role: json['role'] ?? '',
         active: json['active'] ?? false,
         createdAt: json['createdAt'] != null ? DateTime.tryParse(json['createdAt']) ?? DateTime.now() : DateTime.now(),
@@ -40,6 +41,7 @@ class User {
         username: '',
         email: '',
         password: '',
+        profile: '',
 
         role: '',
         active: false,
@@ -55,6 +57,7 @@ class User {
       'username': username,
       'email': email,
       'password': password,
+      'profile': profile,
 
       'role': role,
       'active': active,
