@@ -1,5 +1,5 @@
 import express from 'express';
-import { getLastIndicateursByBassin, getAllIndicateursByBassin ,  afficherIndicateursPourBassin2 , afficherIndicateursPourBassin1} from '../controllers/indicateurController.js';
+import { getLastIndicateursByBassin, getAllIndicateursByBassin ,allIndicateursByBassinName, lastIndicateursByBassinName } from '../controllers/indicateurController.js';
 
 const router = express.Router();
 
@@ -12,9 +12,9 @@ router.get('/allIndicateursByBassin', getAllIndicateursByBassin);
 // Route pour obtenir le dernier indicateur par nom de bassin
 //router.get('/lastIndicateurByBassinName/:bassinName', getLastIndicateurByBassinName);
 
-router.get('/LastIndicateursByBassinName/:bassinName',  afficherIndicateursPourBassin2);
+router.get('/LastIndicateursByBassinName/:bassinName', lastIndicateursByBassinName );
 
-router.get('/allIndicateursByBassinName/:bassinName', afficherIndicateursPourBassin1);
+router.get('/allIndicateursByBassinName/:bassinName',allIndicateursByBassinName);
 
 
 

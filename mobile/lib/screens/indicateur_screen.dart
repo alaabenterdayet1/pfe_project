@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:mobile/screens/navbar_screen.dart';
 
 class IndicateursPage extends StatefulWidget {
   @override
@@ -72,6 +73,7 @@ class _IndicateursPageState extends State<IndicateursPage> {
           );
         },
       ),
+      bottomNavigationBar: NavbarScreen(),
     );
   }
 }

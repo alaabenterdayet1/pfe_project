@@ -1,5 +1,6 @@
 import { IndicateurModel } from '../models/Indicateur.js';
 import { BassinModel } from '../models/Bassin.js';
+import { Model } from 'mongoose';
 
 
 
@@ -87,7 +88,7 @@ export async function getAllIndicateursByBassin(req, res) {
 
 
 
-/*export async function afficherIndicateursPourBassin1(req, res) {
+/*export async function lastIndicateursByBassinName(req, res) {
   try {
     // Récupérer tous les indicateurs
     const indicateurs = await IndicateurModel.find();
@@ -115,8 +116,8 @@ export async function getAllIndicateursByBassin(req, res) {
   }
 }*/
 
-  
-export async function afficherIndicateursPourBassin2(req, res) {
+ 
+/*export async function lastIndicateursByBassinName(req, res) {
   const { bassinName } = req.params;
   
   try {
@@ -139,9 +140,43 @@ export async function afficherIndicateursPourBassin2(req, res) {
     return res.status(500).json({ message: 'Error fetching data' });
   }
 }
+*/
+// Fonction pour obtenir le dernier indicateur par nom de bassin
+export async function lastIndicateursByBassinName(req, res) {
+  const { bassinName } = req.params;
+  
+  try {
+    // Récupérer tous les indicateurs par l ObjectId de bassin
+    const indicateurs = await IndicateurModel.find();
+
+    // Récupérer les détails du bassin associé à cet indicateur selon le nom de bassin spécifié
+    const bassin = await BassinModel.findOne({ name: bassinName });
+
+    if (!bassin) {
+
+      return res.status(404).json({ message: "Bassin not found" });
+    }
+    // Récupérer les indicateurs pour le bassin spécifié
+    const indicateursForBassin = indicateurs.filter((indicator) => indicator.bassin.toString() === bassin._id.toString());
+    // Récupérer le dernier indicateur
+    const latestIndicator = indicateursForBassin.sort((a, b) => b.createdAt - a.createdAt)[0];
+    return res.status(200).json({
+      bassin: bassin.name,
+      indicateurs: latestIndicator
+    });
+  } catch (error) {
+    console.error(`Erreur lors de la récupération des indicateurs pour le ${bassinName} :`, error);
+    return res.status(500).json({ message: 'Erreur lors de la récupération des données' });
+  }
+}
+  
+
+  
 
 
-export async function afficherIndicateursPourBassin1(req, res) {
+
+// Fonction pour obtenir tous  les indicateurs de chaque bassin
+export async function allIndicateursByBassinName(req, res) {
   const { bassinName } = req.params;
 
   try {

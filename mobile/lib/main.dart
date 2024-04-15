@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/screens/auth_screens/login_screen.dart';
-import 'package:mobile/screens/indicateur_screen.dart';
+//import 'package:mobile/screens/indicateur_screen.dart';
 
 
 void main() {

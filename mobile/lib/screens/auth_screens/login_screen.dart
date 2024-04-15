@@ -1,15 +1,16 @@
 import 'dart:ffi';
 import 'package:flutter/material.dart';
 import 'package:mobile/screens/auth_screens/reset_password.dart';
+//import 'package:mobile/screens/indicateur_screen.dart';
 import 'package:mobile/screens/indicateur_screen.dart';
+import 'package:mobile/screens/indicateur_screen2.dart';
 import '../../services/auth_service.dart';
 import '../../services/google_sign in_services.dart';
 import '../../widgets/login_widgets/login_SqareTile_widdget.dart';
-import '../principals_screens/page1/principal_screen.dart';
 import 'register_screen.dart';
 import 'package:mobile/widgets/login_widgets/login_widgets.dart';
 import 'package:mobile/widgets/login_widgets/login_button_widgets.dart';
-import 'package:mobile/screens/auth_screens/users_screen.dart';
+//import 'package:mobile/screens/auth_screens/users_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -48,7 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
         if (loginResult.containsKey('token')) {
           Navigator.pushReplacement(
-              context, MaterialPageRoute(builder: (context) =>  IndicateursPage()));
+              context, MaterialPageRoute(builder: (context) => IndicateurScreen()));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Invalid credentials')));
@@ -62,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
         });
       }
     }
-  } 
+  }
 
   @override
   Widget build(BuildContext context) {
