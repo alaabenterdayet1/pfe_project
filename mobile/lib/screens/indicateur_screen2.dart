@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/screens/dropdown_list_screen.dart';
-import 'package:mobile/screens/indicateur_screen.dart';
 import 'package:mobile/screens/navbar_screen.dart';
 import 'package:mobile/services/indicateur_service.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class IndicateurScreen extends StatefulWidget {
   @override
@@ -33,22 +31,9 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
 
   @override
   Widget build(BuildContext context) {
-    double baseWidth = 390;
-    double fem = MediaQuery.of(context).size.width / baseWidth * 0.97;
-
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Dashboard',
-          style: GoogleFonts.getFont(
-            'Public Sans',
-            fontSize: 25 * fem,
-            fontWeight: FontWeight.w700,
-            height: 1.25 * fem,
-            letterSpacing: -0.27 * fem,
-            color: Color(0xff0c171c),
-          ),
-        ),
+        title: Text('Dashboard'),
         actions: [
           DropdownButtonExample(
             onBassinSelected: (bassinName) {
@@ -61,64 +46,253 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
           ? Center(
         child: CircularProgressIndicator(),
       )
-          : ListView.builder(
-        itemCount: indicateurs.length,
-        itemBuilder: (BuildContext context, index) {
-          final bassinName = indicateurs[index]['bassin'];
-          final indicators = indicateurs[index]['indicateurs'] as Map<String, dynamic>;
-          final createdAt = indicators['createdAt'];
-          final updatedAt = indicators['updatedAt'];
-          final temperature = indicators['temperature'];
-          final pH = indicators['pH'];
-          final nitrate = indicators['nitrate'];
-          final nitrite = indicators['nitrite'];
-          final salt = indicators['salt'];
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          : Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Text(
+              indicateurs.isNotEmpty ? indicateurs[0]['bassin'] : '', // Remplace 'Bassin 1' par le nom du bassin récupéré
+              style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+            ),
+          ),
+          SizedBox(height: 16.0),
+          Row(
             children: [
-              Card(
-                margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16 * fem),
-                child: Padding(
-                  padding: EdgeInsets.all(20 * fem),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '$bassinName',
-                        style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 8.0),
-                      Text('Temperature: $temperature'),
-                      Text('pH: $pH'),
-                      Text('Nitrate: $nitrate'),
-                      Text('Nitrite: $nitrite'),
-                      Text('Salt: $salt'),
-                      Text('Created At: $createdAt'),
-                      Text('Updated At: $updatedAt'),
-                    ],
+              Expanded(
+                child: Card(
+                  color: Colors.white70,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        buildMetric('Temperature', '${indicateurs[0]['indicateurs']['temperature'].toString()}°C',
+                            _temperatureStatus(double.parse(indicateurs[0]['indicateurs']['temperature'].toString()))),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              SizedBox(height: 400.0), // Espacement entre les informations de l'indicateur et le bouton
-              Center(
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => IndicateursPage()),
-                    );
-                  },
-                  child: Text(
-                    'Voir tous les indicateurs',
-                    style: TextStyle(fontSize: 18.0 * fem),
+              SizedBox(width: 16.0),
+              Expanded(
+                child: Card(
+                  color: Colors.white70,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        buildMetric('pH', '${indicateurs[0]['indicateurs']['pH'].toString()}', _phStatus(double.parse(indicateurs[0]['indicateurs']['pH'].toString()))),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ],
-          );
-        },
+          ),
+          SizedBox(height: 16.0),
+          Row(
+            children: [
+              Expanded(
+                child: Card(
+                  color: Colors.white70,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        buildMetric('Nitrite', '${indicateurs[0]['indicateurs']['nitrite'].toString()} ppm',
+                            _nitriteStatus(double.parse(indicateurs[0]['indicateurs']['nitrite'].toString()))),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 16.0),
+              Expanded(
+                child: Card(
+                  color: Colors.white70,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        buildMetric('Nitrate', '${indicateurs[0]['indicateurs']['nitrate'].toString()} ppm',
+                            _nitrateStatus(double.parse(indicateurs[0]['indicateurs']['nitrate'].toString()))),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+            const SizedBox(height: 16.0),
+
+
+          Center( // Centrer la section "Readings"
+            child: Column(
+              children: [
+                const Text(
+                  'Readings',
+                  style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
+
+                ),
+
+                SizedBox(height: 8.0),
+                DataTable(
+                  columns: const [
+                    DataColumn(label: Text('Reading')),
+                    DataColumn(label: Text('Value')),
+                    DataColumn(label: Text('Status')),
+                  ],
+                  rows: [
+                    buildDataRow('Temperature', '${indicateurs[0]['indicateurs']['temperature'].toString()}°C',
+                        _temperatureStatus(double.parse(indicateurs[0]['indicateurs']['temperature'].toString()))),
+                    buildDataRow('pH', '${indicateurs[0]['indicateurs']['pH'].toString()}',
+                        _phStatus(double.parse(indicateurs[0]['indicateurs']['pH'].toString()))),
+                    buildDataRow('Nitrite', '${indicateurs[0]['indicateurs']['nitrite'].toString()} ppm',
+                        _nitriteStatus(double.parse(indicateurs[0]['indicateurs']['nitrite'].toString()))),
+                    buildDataRow('Nitrate', '${indicateurs[0]['indicateurs']['nitrate'].toString()} ppm',
+                        _nitrateStatus(double.parse(indicateurs[0]['indicateurs']['nitrate'].toString()))),
+                    buildDataRow('Salt', '${indicateurs[0]['indicateurs']['salt'].toString()}',
+                        _saltStatus(double.parse(indicateurs[0]['indicateurs']['salt'].toString()))),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: NavbarScreen(), // Affichage de la barre de navigation
+    );
+  }
+
+  Widget buildMetric(String title, String value, Widget statusWidget) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8.0),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 24.0),
+        ),
+        const SizedBox(height: 8.0),
+        statusWidget,
+      ],
+    );
+  }
+
+  DataRow buildDataRow(String reading, String value, Widget statusWidget) {
+    return DataRow(
+      cells: [
+        DataCell(Text(reading)),
+        DataCell(Text(value)),
+        DataCell(statusWidget),
+      ],
+    );
+  }
+
+  Widget _temperatureStatus(double temperature) {
+    Color statusColor = Colors.green;
+    String statusText = 'Optimal';
+
+    if (temperature < 20) {
+      statusColor = Colors.red;
+      statusText = 'Low';
+    } else if (temperature > 25) {
+      statusColor = Colors.red;
+      statusText = 'High';
+    }
+
+    return Row(
+      children: [
+        Text(
+          statusText,
+          style: TextStyle(color: statusColor),
+        ),
+      ],
+    );
+  }
+
+  Widget _phStatus(double pH) {
+    Color statusColor = Colors.green;
+    String statusText = 'Optimal';
+
+    if (pH < 7.2) {
+      statusColor = Colors.red;
+      statusText = 'Low';
+    } else if (pH > 7.8) {
+      statusColor = Colors.red;
+      statusText = 'High';
+    }
+
+    return Row(
+      children: [
+        Text(
+          statusText,
+          style: TextStyle(color: statusColor),
+        ),
+      ],
+    );
+  }
+
+  Widget _nitriteStatus(double nitrite) {
+    Color statusColor = Colors.green;
+    String statusText = 'Optimal';
+
+    if (nitrite > 0.2) {
+      statusColor = Colors.red;
+      statusText = 'High';
+    }
+
+    return Row(
+      children: [
+        Text(
+          statusText,
+          style: TextStyle(color: statusColor),
+        ),
+      ],
+    );
+  }
+
+  Widget _nitrateStatus(double nitrate) {
+    Color statusColor = Colors.green;
+    String statusText = 'Optimal';
+
+    if (nitrate > 40) {
+      statusColor = Colors.red;
+      statusText = 'High';
+    }
+
+    return Row(
+      children: [
+        Text(
+          statusText,
+          style: TextStyle(color: statusColor),
+        ),
+      ],
+    );
+  }
+
+  Widget _saltStatus(double salt) {
+    Color statusColor = Colors.green;
+    String statusText = 'Optimal';
+    if (salt > 100) {
+      statusColor = Colors.red;
+      statusText = 'High';
+    }
+
+    return Row(
+      children: [
+        Text(
+          statusText,
+          style: TextStyle(color: statusColor),
+        ),
+      ],
     );
   }
 }

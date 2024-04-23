@@ -28,7 +28,7 @@ const userSchema = new mongoose.Schema({
 
   },googleId: {
     type: String,
-    required: true
+    required: false
   }
 
 }

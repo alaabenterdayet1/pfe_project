@@ -8,7 +8,7 @@ dotenv.config();
 // Validate email using Abstract API
 async function validateEmail(email) {
     try {
-        const response = await axios.get(`https://emailvalidation.abstractapi.com/v1/?api_key=47a1e90e307f4685b046de97373e5fc3&email=${encodeURIComponent(email)}`);
+        const response = await axios.get(`https://emailvalidation.abstractapi.com/v1/?api_key=dbbf9cc33bda49cc8dab9c099c63ca43&email=${encodeURIComponent(email)}`);
         return response.data;
     } catch (error) {
         throw new Error("Email validation failed");
@@ -103,19 +103,38 @@ export async function login(req, res) {
     }
 }
 //verify user or email
-export async function verifyUser(req, res) {
-    const { email, username } = req.body;
-
+export async function verifyUser(req, res, next) {
     try {
-        const user = await UserModel.findOne({ $or: [{ email }, { username }] });
+        let { username, email } = req.method == "GET" ? req.query : req.body;
 
-        if (!user) {
-            return res.status(404).send({ error: "User not found" });
+        // Check if either username or email is provided
+        if (!username && !email) {
+            return res.status(400).send({ error: "Username or email is required!" });
         }
 
-        return res.status(200).send({ msg: "User found" });
+        // Check if username exists
+        if (username) {
+            let existByUsername = await UserModel.findOne({ username });
+            if (existByUsername) {
+                req.user = existByUsername;
+                return next();
+            }
+        }
+
+        // Check if email exists
+        if (email) {
+            let existByEmail = await UserModel.findOne({ email });
+            if (existByEmail) {
+                req.user = existByEmail;
+                return next();
+            }
+        }
+
+        // If neither username nor email exist
+        return res.status(404).send({ error: "Can't find User!" });
+
     } catch (error) {
-        res.status(500).send({ error: error.message });
+        return res.status(500).send({ error: "Authentication Error" });
     }
 }
 
@@ -183,11 +202,13 @@ export async function updateUser(req,res){
     }
 }
 //code otp generator
+//http://localhost:8000/auth/generateOTP?username=alaa
 export async function generateOTP(req,res){
     req.app.locals.OTP = await otpGenerator.generate(6, { lowerCaseAlphabets: false, upperCaseAlphabets: false, specialChars: false})
     res.status(201).send({ code: req.app.locals.OTP })
 }
 //verify otp
+//http://localhost:8000/auth/verifyOTP?username=alaa&code=318229
 export async function verifyOTP(req,res){
     const { code } = req.query;
     if(parseInt(req.app.locals.OTP) === parseInt(code)){
@@ -198,7 +219,7 @@ export async function verifyOTP(req,res){
     return res.status(400).send({ error: "Invalid OTP"});
 }
 // successfully redirect user when OTP is valid
-/** GET: http://localhost:8080/auth/createResetSession */
+/** GET: http://localhost:8000/auth/createResetSession */
 export async function createResetSession(req,res){
     if(req.app.locals.resetSession){
          return res.status(201).send({ flag : req.app.locals.resetSession})
@@ -206,6 +227,7 @@ export async function createResetSession(req,res){
     return res.status(440).send({error : "Session expired!"})
  }
 //reset password
+//http://localhost:8000/auth/resetPassword?username=alaa&password=a2387777&repassword=a2387777
 export async function resetPassword(req, res) {
     try {
         if (!req.app.locals.resetSession) {
@@ -256,7 +278,7 @@ export async function resetPassword(req, res) {
     }
 }
 
-/*const exampleEmail = 'johnb.doe@example.com';
+/*const exampleEmail = 'benterdayetalaa519@gmail.com@gmail.com';
 
 validateEmail(exampleEmail)
    .then(result => {
