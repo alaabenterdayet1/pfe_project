@@ -1,8 +1,8 @@
-import 'dart:ffi';
+//import 'dart:ffi';
 import 'package:flutter/material.dart';
 import 'package:mobile/screens/auth_screens/reset_password.dart';
 //import 'package:mobile/screens/indicateur_screen.dart';
-import 'package:mobile/screens/indicateur_screen.dart';
+//import 'package:mobile/screens/indicateur_screen.dart';
 import 'package:mobile/screens/indicateur_screen2.dart';
 import '../../services/auth_service.dart';
 import '../../services/google_sign in_services.dart';

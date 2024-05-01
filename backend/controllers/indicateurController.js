@@ -1,6 +1,6 @@
 import { IndicateurModel } from '../models/Indicateur.js';
 import { BassinModel } from '../models/Bassin.js';
-import { Model } from 'mongoose';
+
 
 
 

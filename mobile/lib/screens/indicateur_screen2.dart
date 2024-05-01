@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/screens/dropdown_list_screen.dart';
+import 'package:mobile/screens/dropdownlist_screen/dropdown_list_screen.dart';
+import 'package:mobile/screens/indicateur_screen.dart';
 import 'package:mobile/screens/navbar_screen.dart';
 import 'package:mobile/services/indicateur_service.dart';
 
@@ -14,14 +15,14 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
   @override
   void initState() {
     super.initState();
-    fetchIndicateurs('bassin1'); // Définir le bassin 1 comme page par défaut
+    fetchIndicateurs('bassin1');
   }
 
   Future<void> fetchIndicateurs(String bassinName) async {
     try {
       final indicateurData = await IndicateurService.getLastIndicateurByBassinName(bassinName);
       setState(() {
-        indicateurs.clear(); // Effacer les indicateurs précédents
+        indicateurs.clear();
         indicateurs.add(indicateurData);
       });
     } catch (e) {
@@ -37,7 +38,7 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
         actions: [
           DropdownButtonExample(
             onBassinSelected: (bassinName) {
-              fetchIndicateurs(bassinName); // Appel de la fonction pour charger les indicateurs du bassin sélectionné
+              fetchIndicateurs(bassinName);
             },
           ),
         ],
@@ -51,7 +52,7 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
         children: [
           Center(
             child: Text(
-              indicateurs.isNotEmpty ? indicateurs[0]['bassin'] : '', // Remplace 'Bassin 1' par le nom du bassin récupéré
+              indicateurs.isNotEmpty ? indicateurs[0]['bassin'] : '',
               style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
             ),
           ),
@@ -126,18 +127,14 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
               ),
             ],
           ),
-            const SizedBox(height: 16.0),
-
-
-          Center( // Centrer la section "Readings"
+          const SizedBox(height: 16.0),
+          Center(
             child: Column(
               children: [
                 const Text(
                   'Readings',
                   style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
-
                 ),
-
                 SizedBox(height: 8.0),
                 DataTable(
                   columns: const [
@@ -163,7 +160,21 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: NavbarScreen(), // Affichage de la barre de navigation
+      bottomNavigationBar: NavbarScreen(),
+
+      // Bouton modifié avec ElevatedButton transparent
+      floatingActionButton: ElevatedButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => IndicateursPage()),
+          );
+        },
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.white70, // Couleur de fond transparente
+        ),
+        child: Icon(Icons.arrow_forward),
+      ),
     );
   }
 

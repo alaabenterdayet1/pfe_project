@@ -17,16 +17,17 @@ class IndicateurService {
   }
 
   // Méthode pour obtenir tous les indicateurs de chaque bassin
-  static Future<List<Map<String, dynamic>>> getAllIndicateursByBassin() async {
+  static Future<List<dynamic>> getAllIndicateursByBassin() async {
     final response = await http.get(Uri.parse('$baseUrl/allIndicateursByBassin'));
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
-      return data.cast<Map<String, dynamic>>();
+      return data;
     } else {
       throw Exception('Failed to load all indicators by bassin');
     }
   }
+
 
   // Méthode pour obtenir le dernier indicateur par nom de bassin
   static Future<Map<String, dynamic>> getLastIndicateurByBassinName(String bassinName) async {

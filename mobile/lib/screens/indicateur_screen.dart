@@ -1,7 +1,7 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart'; // Importation du package intl
 import 'package:mobile/screens/navbar_screen.dart';
+import 'package:mobile/services/indicateur_service.dart';
 
 class IndicateursPage extends StatefulWidget {
   @override
@@ -19,15 +19,12 @@ class _IndicateursPageState extends State<IndicateursPage> {
 
   Future<void> fetchIndicateurs() async {
     try {
-      final response = await http.get(Uri.parse('http://10.0.2.2:8000/indicateurs/lastIndicateursByBassin'));
-      if (response.statusCode == 200) {
-        final List<dynamic> jsonData = json.decode(response.body);
-        setState(() {
-          indicateurs = jsonData.map((indicateur) => indicateur as Map<String, dynamic>).toList();
-        });
-      } else {
-        throw Exception('Failed to load indicateurs');
-      }
+      final indicateursData = await IndicateurService.getLastIndicateursByBassin();
+      // Trier les indicateurs par date de création
+
+      setState(() {
+        indicateurs = indicateursData;
+      });
     } catch (e) {
       print('Error: $e');
     }
@@ -45,35 +42,116 @@ class _IndicateursPageState extends State<IndicateursPage> {
       )
           : ListView.builder(
         itemCount: indicateurs.length,
-        itemBuilder: (BuildContext context,  index) {
-          final bassinName = indicateurs[index]['bassin'] ;
-          final indicators = indicateurs[index]['indicateurs'] as Map<String, dynamic>;
-          final createdAt = indicators['createdAt'] ;
-          final updatedAt = indicators['updatedAt'] ;
-          final temperature = indicators['temperature'];
-          final pH = indicators['pH'] ;
-          final nitrate = indicators['nitrate'] ;
-          final nitrite = indicators['nitrite'] ;
-          final salt = indicators['salt'] ;
-          return ListTile(
-            title: Text(bassinName),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-
-                Text('Temperature: $temperature'),
-                Text('pH: $pH'),
-                Text('Nitrate: $nitrate'),
-                Text('Nitrite: $nitrite'),
-                Text('Salt: $salt'),
-                Text('Created At: $createdAt'),
-                Text('Updated At: $updatedAt'),
-              ],
-            ),
-          );
+        itemBuilder: (BuildContext context, index) {
+          final bassinData = indicateurs[index];
+          return BassinTile(bassinData: bassinData);
         },
       ),
       bottomNavigationBar: NavbarScreen(),
+    );
+  }
+}
+
+class BassinTile extends StatelessWidget {
+  final Map<String, dynamic> bassinData;
+
+  const BassinTile({Key? key, required this.bassinData}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final bassinName = bassinData['bassin'];
+    final indicators = bassinData['indicateurs'];
+
+    return Card(
+      color: Colors.white70, // Couleur de fond de la carte
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: EdgeInsets.all(8.0),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+              child: Center(
+                child: Text(
+                  bassinName,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            SizedBox(height: 8.0),
+            IndicatorRow(title: 'Temperature', value: indicators['temperature'], unit: '°C'),
+            Divider(),
+            IndicatorRow(title: 'pH', value: indicators['pH'], unit: ''),
+            Divider(),
+            IndicatorRow(title: 'Nitrate', value: indicators['nitrate'], unit: 'ppm'),
+            Divider(),
+            IndicatorRow(title: 'Nitrite', value: indicators['nitrite'], unit: 'ppm'),
+            Divider(),
+            IndicatorRow(title: 'Salt', value: indicators['salt'], unit: ''),
+            Divider(),
+            IndicatorRow(
+              title: 'Created At',
+              value: formatDate(indicators['createdAt']),
+              unit: '',
+            ),
+            Divider(),
+            IndicatorRow(
+              title: 'Hour',
+              value: formatTime(indicators['createdAt']),
+              unit: '',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String formatDate(String dateTimeString) {
+    final dateTime = DateTime.parse(dateTimeString);
+    final formattedDate = DateFormat.yMMMd().format(dateTime);
+    final difference = DateTime.now().difference(dateTime);
+    if (difference.inDays > 0) {
+      return '$formattedDate (${difference.inDays} days ago)';
+    } else if (difference.inHours > 0) {
+      return '$formattedDate (${difference.inHours} hours ago)';
+    } else if (difference.inMinutes > 0) {
+      return '$formattedDate (${difference.inMinutes} minutes ago)';
+    } else {
+      return formattedDate;
+    }
+  }
+
+  String formatTime(String dateTimeString) {
+    final dateTime = DateTime.parse(dateTimeString);
+    final formattedTime = DateFormat.Hm().format(dateTime);
+    return formattedTime;
+  }
+}
+
+class IndicatorRow extends StatelessWidget {
+  final String title;
+  final dynamic value;
+  final String unit;
+
+  const IndicatorRow({Key? key, required this.title, required this.value, required this.unit})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(title),
+        SizedBox(width: 8.0),
+        Text(
+          '$value $unit',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ],
     );
   }
 }
