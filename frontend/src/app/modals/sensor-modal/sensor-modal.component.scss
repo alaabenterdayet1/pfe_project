@@ -1,0 +1,32 @@
+/* General Styles */
+.mat-dialog-content {
+    max-height: 500px;
+    overflow: auto;
+  }
+  
+  .mat-elevation-z8 {
+    margin-bottom: 20px;
+  }
+  
+  .mat-header-cell, .mat-cell {
+    padding: 8px;
+  }
+  
+  .mat-header-cell {
+    background-color: #f8f9fa;
+    font-weight: bold;
+  }
+  
+  .mat-dialog-actions {
+    padding: 8px;
+  }
+  
+  button[mat-button] {
+    background-color: #007bff;
+    color: white;
+  }
+  
+  button[mat-button]:hover {
+    background-color: #0056b3;
+  }
+  

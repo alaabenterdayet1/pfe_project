@@ -1,0 +1,120 @@
+<div class="page">
+  <div class="row">
+    <div class="col-12">
+      <div class="dropdown">
+        <button
+          class="btn btn-secondary dropdown-toggle"
+          type="button"
+          id="dropdownMenu2"
+          data-toggle="dropdown"
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          {{ selectedBassin?.bassin.name }}
+        </button>
+        <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
+          <div *ngFor="let bassin of bassins">
+            <button
+              class="dropdown-item"
+              type="button"
+              (click)="selectBassin(bassin)"
+            >
+              {{ bassin?.bassin.name }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div
+      class="col-2 widget"
+      (click)="selectBassin(selectedBassin, 'temperature')"
+    >
+      <div class="content">
+        <div class="row">
+          <div class="col-12 value">temperature</div>
+          <div class="col-12 value">
+            {{ selectedBassin?.indicateurs?.temperature }}
+          </div>
+          <div class="col-12 value">
+            <span
+              class="critique"
+              *ngIf="
+                selectedBassin?.indicateurs?.temperature < 18 ||
+                selectedBassin?.indicateurs?.temperature > 40
+              "
+              >critique</span
+            >
+            <span
+              class="optimale"
+              *ngIf="
+                selectedBassin?.indicateurs?.temperature >= 18 &&
+                selectedBassin?.indicateurs?.temperature <= 40
+              "
+              >optimale</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-2 widget" (click)="selectBassin(selectedBassin, 'nitrate')">
+      <div class="content">
+        <div class="row">
+          <div class="col-12 value">nitrate</div>
+          <div class="col-12 value">
+            {{ selectedBassin?.indicateurs?.nitrate }}
+          </div>
+          <div class="col-12 value">optimale</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-2 widget" (click)="selectBassin(selectedBassin, 'nitrite')">
+      <div class="content">
+        <div class="row">
+          <div class="col-12 value">nitrite</div>
+          <div class="col-12 value">
+            {{ selectedBassin?.indicateurs?.nitrite }}
+          </div>
+          <div class="col-12 value">optimale</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-2 widget" (click)="selectBassin(selectedBassin, 'ph')">
+      <div class="content">
+        <div class="row">
+          <div class="col-12 value">ph</div>
+          <div class="col-12 value">
+            {{ selectedBassin?.indicateurs?.pH }}
+          </div>
+          <div class="col-12 value">optimale</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-2 widget" (click)="selectBassin(selectedBassin, 'salt')">
+      <div class="content">
+        <div class="row">
+          <div class="col-12 value">Salt</div>
+          <div class="col-12 value">
+            {{ selectedBassin?.indicateurs?.salt }}
+          </div>
+          <div class="col-12 value">optimale</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-2 widget" (click)="selectBassin(selectedBassin, 'niveau')">
+      <div class="content">
+        <div class="row">
+          <div class="col-12 value">Niveau</div>
+          <div class="col-12 value">-</div>
+          <div class="col-12 value">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <p-chart type="line" [data]="data" [options]="options" />
+    </div>
+  </div>
+</div>
