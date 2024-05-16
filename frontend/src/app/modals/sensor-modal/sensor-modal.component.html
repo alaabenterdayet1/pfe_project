@@ -1,0 +1,30 @@
+<h2 mat-dialog-title>{{ data.name }}</h2>
+<mat-dialog-content class="mat-typography">
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">temperature</th>
+        <th scope="col">nitrate</th>
+        <th scope="col">nitrite</th>
+        <th scope="col">ph</th>
+        <th scope="col">taux de sel</th>
+        <th scope="col">Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let sensor of sensors; let i = index">
+        <th scope="row">{{ i }}</th>
+        <td>{{ sensor?.indicateurs?.temperature }}</td>
+        <td>{{ sensor?.indicateurs?.nitrate }}</td>
+        <td>{{ sensor?.indicateurs?.nitrite }}</td>
+        <td>{{ sensor?.indicateurs?.pH }}</td>
+        <td>{{ sensor?.indicateurs?.salt }}</td>
+        <td>{{ sensor?.indicateurs?.createdAt | date : "fullDate" }}</td>
+      </tr>
+    </tbody>
+  </table>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>fermer</button>
+</mat-dialog-actions>
