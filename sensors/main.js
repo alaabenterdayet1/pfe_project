@@ -20,7 +20,7 @@ var indicateurSchema = new mongoose.Schema({
   nitrite: Number,
   salt: Number,
   level: String, // Added level property
-  createdAt: { type: Date, default: () => Date.now() + 3600000 }, // Adding 1 hour (in milliseconds) to current time
+  createdAt: { type: Date, default: Date.now },
   bassin: { type: String, default: "6611568f6b2565b1b92142ca" }
 });
 
