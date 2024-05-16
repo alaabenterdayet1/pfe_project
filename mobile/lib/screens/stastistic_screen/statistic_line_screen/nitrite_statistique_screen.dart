@@ -122,7 +122,7 @@ class _Nitrite_StatisticsLinePageState extends State<Nitrite_StatisticsLinePage>
           final indicateurs = bassin['indicateurs'];
           final createdAt = DateTime.parse(indicateurs['createdAt']);
           final temperature = indicateurs['nitrite'].toDouble();
-          final formattedDate = DateFormat('dd-MM').format(createdAt);
+          final formattedDate = DateFormat('dd-MM').format(createdAt); //pour changer
           return ChartData(formattedDate, temperature);
         }).toList();
       });

@@ -21,6 +21,10 @@ const indicateurSchema = new mongoose.Schema({
     type: Number,
     required: [true, "Salt is required"]
   },
+  level: {
+    type: String,
+    required: [true, "Level is required"]
+  },
   bassin: { type: mongoose.Schema.Types.ObjectId, ref: 'Bassin' }
 }, { timestamps: true });
 

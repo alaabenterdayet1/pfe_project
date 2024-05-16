@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart'; // Importation nécessaire pour DateFormat
 import 'package:mobile/screens/dropdownlist_screen/dropdown_list_screen.dart';
 import 'package:mobile/screens/historiques_screen.dart';
 import 'package:mobile/services/bassin_services.dart';
 import 'package:mobile/screens/navbar_screen.dart';
-
 
 class HistoriqueScreenPage extends StatefulWidget {
   @override
@@ -17,6 +17,13 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
   bool isLoading = false;
   final BassinService bassinService = BassinService();
   String selectedBassin = 'bassin1';
+
+  @override
+  void initState() {
+    super.initState();
+    loadBassinsNames();
+    fetchIndicateurs(selectedBassin);
+  }
 
   Future<void> fetchIndicateurs(String bassinName) async {
     setState(() {
@@ -35,13 +42,6 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
     }
   }
 
-  @override
-  void initState() {
-    super.initState();
-    loadBassinsNames();
-    fetchIndicateurs(selectedBassin);
-  }
-
   Future<void> loadBassinsNames() async {
     try {
       List<String> bassinsNames = await bassinService.getAllBassinsNames();
@@ -58,6 +58,7 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Historiques'),
+        backgroundColor: Colors.white, // Couleur de fond de l'appbar
         actions: [
           Padding(
             padding: const EdgeInsets.all(8.0),
@@ -84,37 +85,170 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
         itemCount: indicateurs.length,
         itemBuilder: (context, index) {
           final indicateur = indicateurs[index];
-          return Container(
-            height: 200,
-            child: Card(
-              child: ListTile(
-                title: Text('Bassin: ${indicateur['bassin']}'),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Température: ${indicateur['indicateurs']['temperature']}'),
-                    Text('pH: ${indicateur['indicateurs']['pH']}'),
-                    Text('Nitrate: ${indicateur['indicateurs']['nitrate']}'),
-                    Text('Nitrite: ${indicateur['indicateurs']['nitrite']}'),
-                    Text('Sel: ${indicateur['indicateurs']['salt']}'),
-                    Text('Date: ${DateTime.parse(indicateur['indicateurs']['createdAt']).toString()}'),
-                  ],
+          final createdAt = DateTime.parse(indicateur['indicateurs']['createdAt']);
+          final difference = DateTime.now().difference(createdAt);
+          String dateInfo;
+
+          if (difference.inDays == 0) {
+            dateInfo = 'Today';
+          } else if (difference.inDays == 1) {
+            dateInfo = 'Yesterday';
+          } else if (difference.inDays <= 7) {
+            dateInfo = '${difference.inDays} days ago';
+          } else {
+            dateInfo = 'More than a week ago';
+          }
+
+          // Check if it's the first item or if the dateInfo changes
+          final bool isFirstItem = index == 0 || dateInfo != getDateInfo(indicateurs[index - 1]);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Show dateInfo only if it's the first item or if it changes
+              if (isFirstItem)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Text(
+                    dateInfo,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              Card(
+                color: Colors.white70, // Couleur de fond de la carte
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8.0),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8.0),
+                        ),
+                        child: Center(
+                          child: Text(
+                            indicateur['bassin'],
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8.0),
+                      IndicatorRow(title: 'Temperature', value: indicateur['indicateurs']['temperature'], unit: '°C'),
+                      const Divider(),
+                      IndicatorRow(title: 'pH', value: indicateur['indicateurs']['pH'], unit: ''),
+                      const Divider(),
+                      IndicatorRow(title: 'Nitrate', value: indicateur['indicateurs']['nitrate'], unit: 'ppm'),
+                      const Divider(),
+                      IndicatorRow(title: 'Nitrite', value: indicateur['indicateurs']['nitrite'], unit: 'ppm'),
+                      const Divider(),
+                      IndicatorRow(title: 'Level', value: indicateur['indicateurs']['level'], unit: 'mml'),
+                      const Divider(),
+                      IndicatorRow(title: 'Salt', value: indicateur['indicateurs']['salt'], unit: ''),
+                      const Divider(),
+                      IndicatorRow(
+                        title: 'Created At',
+                        value: formatDate(indicateur['indicateurs']['createdAt']),
+                        unit: '',
+                      ),
+                      const Divider(),
+                      IndicatorRow(
+                        title: 'Hour',
+                        value: formatTime(indicateur['indicateurs']['createdAt']),
+                        unit: '',
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+              SizedBox(height: 10), // Espacement entre les cartes
+            ],
           );
         },
       ),
       bottomNavigationBar: NavbarScreen(),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => HistoriqueScreen()), // Redirection vers HistoriqueScreen
-          );
-        },
-        child: Icon(Icons.history),
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.5), // Couleur de fond du conteneur transparent
+          borderRadius: BorderRadius.circular(25.0), // Bords arrondis du conteneur
+        ),
+        child: FloatingActionButton(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => HistoriqueScreen()),
+            );
+          },
+          backgroundColor: Colors.transparent, // Fond transparent du bouton flottant
+          child: Icon(
+            Icons.arrow_forward,
+            color: Colors.white, // Couleur de l'icône
+          ),
+        ),
       ),
+    );
+  }
+
+  String formatDate(String dateTimeString) {
+    final dateTime = DateTime.parse(dateTimeString);
+    final formattedDate = DateFormat.yMMMd().format(dateTime);
+    final difference = DateTime.now().difference(dateTime);
+    if (difference.inDays > 0) {
+      return '$formattedDate (${difference.inDays} days ago)';
+    } else if (difference.inHours > 0) {
+      return '$formattedDate (${difference.inHours} hours ago)';
+    } else if (difference.inMinutes > 0) {
+      return '$formattedDate (${difference.inMinutes} minutes ago)';
+    } else {
+      return formattedDate;
+    }
+  }
+
+  String formatTime(String dateTimeString) {
+    final dateTime = DateTime.parse(dateTimeString);
+    final formattedTime = DateFormat.Hms().format(dateTime);
+    return formattedTime;
+  }
+
+  String getDateInfo(Map<String, dynamic> indicateur) {
+    final createdAt = DateTime.parse(indicateur['indicateurs']['createdAt']);
+    final difference = DateTime.now().difference(createdAt);
+    if (difference.inDays == 0) {
+      return 'Today';
+    } else if (difference.inDays == 1) {
+      return 'Yesterday';
+    } else if (difference.inDays <= 7) {
+      return '${difference.inDays} days ago';
+    } else {
+      return 'More than a week ago';
+    }
+  }
+}
+
+class IndicatorRow extends StatelessWidget {
+  final String title;
+  final dynamic value;
+  final String unit;
+
+  const IndicatorRow({Key? key, required this.title, required this.value, required this.unit})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(title),
+        SizedBox(width: 8.0),
+        Text(
+          '$value $unit',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ],
     );
   }
 }

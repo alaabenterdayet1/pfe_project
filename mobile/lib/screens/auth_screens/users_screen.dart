@@ -79,7 +79,7 @@ class _UsersScreenState extends State<UsersScreen> {
                   ),
                   IconButton(
                     icon: Icon(Icons.delete, color: Colors.red), // Icône de suppression en couleur
-                    onPressed: () => _deleteUser(user.id),
+                    onPressed: () => _confirmDeleteUser(user.id),
                   ),
                 ],
               ),
@@ -89,6 +89,34 @@ class _UsersScreenState extends State<UsersScreen> {
       );
     }
   }
+
+  Future<void> _confirmDeleteUser(String userId) async {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Confirmation"),
+          content: Text("Êtes-vous sûr de vouloir supprimer cet utilisateur?"),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text("Annuler"),
+            ),
+            TextButton(
+              onPressed: () {
+                _deleteUser(userId);
+                Navigator.of(context).pop();
+              },
+              child: Text("Confirmer"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Future<void> _deleteUser(String userId) async {
     try {
       await ApiService.deleteUser(userId);
@@ -104,7 +132,7 @@ class _UsersScreenState extends State<UsersScreen> {
     } catch (e) {
       print('Error deleting user: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Failed to delete user'),
           backgroundColor: Colors.red,
         ),
@@ -115,7 +143,7 @@ class _UsersScreenState extends State<UsersScreen> {
   void _navigateToAddUserScreen() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => AddUserScreen()),
+      MaterialPageRoute(builder: (context) => const AddUserScreen()),
     ).then((value) {
       if (value == true) {
         _fetchUsers();

@@ -47,6 +47,10 @@ dependencies:
   provider: ^6.1.2
   collection: ^1.18.0
   syncfusion_flutter_charts: ^25.1.41+2
+  ionicons: ^0.2.2
+  shared_preferences: ^2.2.3
+
+
 
 
 
@@ -69,6 +73,8 @@ flutter:
   assets:
     - images/apple.png
     - images/google.png
+    - images/avatar.png
+  
     
 
   # The following line ensures that the Material Icons font is

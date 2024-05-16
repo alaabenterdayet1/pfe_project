@@ -39,10 +39,9 @@ class _AddUserScreenState extends State<AddUserScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-
-            _buildTextField(_usernameController, 'Nom d\'utilisateur', Icons.person_outline),
-            _buildTextField(_emailController, 'Email', Icons.email),
-            _buildTextField(_roleController, 'Rôle', Icons.work_outline),
+            _buildTextField(_usernameController, 'Nom d\'utilisateur *', Icons.person_outline),
+            _buildTextField(_emailController, 'Email *', Icons.email),
+            _buildTextField(_roleController, 'Rôle *', Icons.work_outline),
             _buildPasswordField(),
             SizedBox(height: 20),
             ElevatedButton(
@@ -82,7 +81,7 @@ class _AddUserScreenState extends State<AddUserScreen> {
         controller: _passwordController,
         obscureText: true, // Masquer le texte pour le mot de passe
         decoration: InputDecoration(
-          labelText: 'Mot de passe',
+          labelText: 'Mot de passe *',
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(25.0),
           ),
@@ -95,6 +94,27 @@ class _AddUserScreenState extends State<AddUserScreen> {
 
   Future<void> _submitUser() async {
     try {
+      // Vérification des champs obligatoires
+      if (_usernameController.text.trim().isEmpty ||
+          _emailController.text.trim().isEmpty ||
+          _roleController.text.trim().isEmpty ||
+          _passwordController.text.trim().isEmpty) {
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text('Champs obligatoires'),
+            content: Text('Veuillez remplir tous les champs obligatoires.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text('OK'),
+              ),
+            ],
+          ),
+        );
+        return; // Arrêter la fonction si des champs obligatoires sont vides
+      }
+
       final newUser = User(
         id: widget.user?.id ?? '',
         username: _usernameController.text.trim(),

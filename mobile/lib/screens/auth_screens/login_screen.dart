@@ -19,6 +19,7 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
+  // ignore: unused_field
   final AuthService _authService = AuthService();
   final TextEditingController _identifierController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -47,12 +48,13 @@ class _LoginScreenState extends State<LoginScreen> {
         }
         final loginResult = await AuthService.loginUser(credentials);
 
-        if (loginResult.containsKey('token')) {
+        if (loginResult) {
+       
           Navigator.pushReplacement(
               context, MaterialPageRoute(builder: (context) => IndicateurScreen()));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Invalid credentials')));
+              const SnackBar(content: Text('Invalid credentials')));
         }
       } catch (error) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -212,7 +214,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           onTap: () {
                             Navigator.push(context, MaterialPageRoute(builder: (context) => RegisterScreen()));
                           },
-                          child: Text(
+                          child: const Text(
                             'Register maintenant',
                             style: TextStyle(
                               color: Colors.blue,

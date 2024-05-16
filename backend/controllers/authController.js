@@ -57,7 +57,6 @@ export async function register(req, res) {
         const newUser = new UserModel({
             username,
             password: hashedPassword,
-            profile: profile || '',
             email
             
         });
@@ -95,8 +94,10 @@ export async function login(req, res) {
         return res.status(200).send({
             msg: "Login Successful!",
             username: user.username,
-            token
+            token,
+            userId: user._id,
         });
+      
 
     } catch (error) {
         res.status(500).send({ error: error.message });
@@ -177,30 +178,81 @@ body: {
     profile : ''
 }
 */
-export async function updateUser(req,res){
+/** PUT: http://localhost:8080/api/updateuser 
+ * @param: {
+    "header" : "<token>"
+}
+body: {
+    "password": "nouveau_mot_de_passe"
+}
+*/
+export async function updateUserPassword(req, res) {
     try {
-        
-        // const id = req.query.id;
         const { userId } = req.user;
 
-        if(userId){
-            const body = req.body;
-
-            // update the data
-            UserModel.updateOne({ _id : userId }, body, function(err, data){
-                if(err) throw err;
-
-                return res.status(201).send({ msg : "Record Updated...!"});
-            })
-
-        }else{
-            return res.status(401).send({ error : "User Not Found...!"});
+        if (!userId) {
+            return res.status(401).send({ error: "User Not Found" });
         }
 
+        const { oldPassword, newPassword, rePassword } = req.body;
+
+        // Vérifier si les champs requis sont fournis
+        if (!oldPassword || !newPassword || !rePassword) {
+            return res.status(400).send({ error: "Old password, new password, and re-entered password are required" });
+        }
+
+        // Vérification que le nouveau mot de passe est différent de l'ancien
+        if (oldPassword === newPassword) {
+            return res.status(400).send({ error: "New password must be different from the old password" });
+        }
+
+        // Vérification de la longueur minimale du mot de passe
+        if (newPassword.length < 8) {
+            return res.status(400).send({ error: "Password must be at least 8 characters long" });
+        }
+
+        // Vérification de la complexité du mot de passe (mélange de lettres et de chiffres)
+        const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+        if (!passwordRegex.test(newPassword)) {
+            return res.status(400).send({ error: "Password must contain at least one letter and one number" });
+        }
+
+        // Récupérer l'utilisateur de la base de données
+        const user = await UserModel.findById(userId);
+
+        // Vérifier si l'utilisateur existe
+        if (!user) {
+            return res.status(404).send({ error: "User not found" });
+        }
+
+        // Vérifier si l'ancien mot de passe est correct
+        const isPasswordValid = await bcrypt.compare(oldPassword, user.password);
+        if (!isPasswordValid) {
+            return res.status(400).send({ error: "Old password is incorrect" });
+        }
+
+        // Vérifier si les nouveaux mots de passe correspondent
+        if (newPassword !== rePassword) {
+            return res.status(400).send({ error: "New passwords do not match" });
+        }
+
+        // Hasher le nouveau mot de passe
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        // Mettre à jour le mot de passe dans la base de données
+        const result = await UserModel.updateOne({ _id: userId }, { password: hashedPassword });
+
+        if (result.nModified !== 1) {
+            return res.status(200).send({ msg: "Password updated successfully" });
+        } else {
+            return res.status(500).send({ error: "Failed to update password" });
+        }
     } catch (error) {
-        return res.status(401).send({ error });
+        return res.status(500).send({ error: error.message });
     }
 }
+
+
 //code otp generator
 //http://localhost:8000/auth/generateOTP?username=alaa
 export async function generateOTP(req,res){
@@ -287,3 +339,29 @@ validateEmail(exampleEmail)
    .catch(error => {
         console.error("Error validating email:", error.message);
 })*/
+
+//  http://localhost:8000/auth/getUserDetails/ 
+
+
+export async function getUserDetails(req, res) {
+    try {
+        const { userId } = req.user;
+
+        if (!userId) {
+            return res.status(401).send({ error: "User Not Found" });
+        }
+
+        // Recherche de l'utilisateur dans la base de données
+        const user = await UserModel.findById(userId);
+
+        // Vérifier si l'utilisateur existe
+        if (!user) {
+            return res.status(404).send({ error: "User not found" });
+        }
+
+        // Renvoyer les détails de l'utilisateur (nom d'utilisateur et rôle)
+        return res.status(200).send({ username: user.username, role: user.role });
+    } catch (error) {
+        return res.status(500).send({ error: error.message });
+    }
+}

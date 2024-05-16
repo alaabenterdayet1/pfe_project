@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:mobile/screens/histroriques_screen2.dart';
 import 'package:mobile/screens/indicateur_screen2.dart';
+import 'package:mobile/screens/settings_screens/account_screen.dart';
 import 'package:mobile/screens/stastistic_screen/statistic_bar_screen/stastistique_bar_screen.dart';
+
+import 'notification_screen.dart';
+
+
 
 
 class NavbarScreen extends StatelessWidget {
@@ -36,12 +41,12 @@ class NavbarScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) =>StatisticsBarPage()), // Lien vers IndicateurScreen
+                  MaterialPageRoute(builder: (context) => const StatisticsBarPage()), // Lien vers IndicateurScreen
                 );
               },
             ),
             GButton(
-              icon: Icons.location_history_sharp,
+              icon: Icons.history_toggle_off_rounded,
               text: 'Historique',
               onPressed: () {
                 Navigator.push(
@@ -56,7 +61,7 @@ class NavbarScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => IndicateurScreen()), // Lien vers IndicateurScreen
+                  MaterialPageRoute(builder: (context) =>  PushNotificationSender()), // Lien vers IndicateurScreen
                 );
               },
             ),
@@ -66,7 +71,7 @@ class NavbarScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) =>  IndicateurScreen()), // Lien vers IndicateurScreen
+                  MaterialPageRoute(builder: (context) =>  const AccountScreen()), // Lien vers IndicateurScreen
                 );
               },
             ),

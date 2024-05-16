@@ -1,4 +1,6 @@
+import 'dart:async'; // Import de dart:async pour utiliser Timer
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile/screens/dropdownlist_screen/dropdown_list_screen.dart';
 import 'package:mobile/screens/indicateur_screen.dart';
 import 'package:mobile/screens/navbar_screen.dart';
@@ -12,19 +14,35 @@ class IndicateurScreen extends StatefulWidget {
 class _IndicateurScreenState extends State<IndicateurScreen> {
   List<Map<String, dynamic>> indicateurs = [];
 
+  late Timer _timer; // Déclaration du Timer
+
   @override
   void initState() {
     super.initState();
     fetchIndicateurs('bassin1');
+
+    // Initialisation du Timer pour rafraîchir toutes les 60 secondes
+    _timer = Timer.periodic(const Duration(seconds: 120), (timer) {
+      fetchIndicateurs('bassin1');
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel(); // Annulation du Timer lors de la suppression de l'objet State
+    super.dispose();
   }
 
   Future<void> fetchIndicateurs(String bassinName) async {
     try {
-      final indicateurData = await IndicateurService.getLastIndicateurByBassinName(bassinName);
+      final indicateurData =
+      await IndicateurService.getLastIndicateurByBassinName(bassinName);
       setState(() {
         indicateurs.clear();
         indicateurs.add(indicateurData);
       });
+
+
     } catch (e) {
       print('Error: $e');
     }
@@ -34,7 +52,13 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Dashboard'),
+        title: Text(
+          'Dashboard',
+          style: GoogleFonts.roboto(
+            fontSize: 24.0,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         actions: [
           DropdownButtonExample(
             onBassinSelected: (bassinName) {
@@ -53,7 +77,8 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
           Center(
             child: Text(
               indicateurs.isNotEmpty ? indicateurs[0]['bassin'] : '',
-              style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+              style:
+              TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
             ),
           ),
           SizedBox(height: 16.0),
@@ -67,7 +92,9 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        buildMetric('Temperature', '${indicateurs[0]['indicateurs']['temperature'].toString()}°C',
+                        buildMetric(
+                            'Temperature',
+                            '${indicateurs[0]['indicateurs']['temperature'].toString()}°C',
                             _temperatureStatus(double.parse(indicateurs[0]['indicateurs']['temperature'].toString()))),
                       ],
                     ),
@@ -83,7 +110,10 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        buildMetric('pH', '${indicateurs[0]['indicateurs']['pH'].toString()}', _phStatus(double.parse(indicateurs[0]['indicateurs']['pH'].toString()))),
+                        buildMetric(
+                            'pH',
+                            '${indicateurs[0]['indicateurs']['pH'].toString()}',
+                            _phStatus(double.parse(indicateurs[0]['indicateurs']['pH'].toString()))),
                       ],
                     ),
                   ),
@@ -102,7 +132,9 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        buildMetric('Nitrite', '${indicateurs[0]['indicateurs']['nitrite'].toString()} ppm',
+                        buildMetric(
+                            'Nitrite',
+                            '${indicateurs[0]['indicateurs']['nitrite'].toString()} ppm',
                             _nitriteStatus(double.parse(indicateurs[0]['indicateurs']['nitrite'].toString()))),
                       ],
                     ),
@@ -118,7 +150,9 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        buildMetric('Nitrate', '${indicateurs[0]['indicateurs']['nitrate'].toString()} ppm',
+                        buildMetric(
+                            'Nitrate',
+                            '${indicateurs[0]['indicateurs']['nitrate'].toString()} ppm',
                             _nitrateStatus(double.parse(indicateurs[0]['indicateurs']['nitrate'].toString()))),
                       ],
                     ),
@@ -214,7 +248,7 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
     if (temperature < 20) {
       statusColor = Colors.red;
       statusText = 'Low';
-    } else if (temperature > 25) {
+    } else if (temperature > 45) {
       statusColor = Colors.red;
       statusText = 'High';
     }
@@ -233,7 +267,7 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
     Color statusColor = Colors.green;
     String statusText = 'Optimal';
 
-    if (pH < 7.2) {
+    if (pH < 7) {
       statusColor = Colors.red;
       statusText = 'Low';
     } else if (pH > 7.8) {

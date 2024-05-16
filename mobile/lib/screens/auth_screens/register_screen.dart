@@ -14,12 +14,14 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
+  // ignore: unused_field
   final AuthService _authService = AuthService();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _rePasswordController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
 
+  // ignore: unused_field
   bool _isRegistered = false;
   bool _isObscurePassword = true;
   bool _isObscureRePassword = true;

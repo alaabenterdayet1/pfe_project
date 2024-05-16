@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart'; // Importation du package intl
 import 'package:mobile/screens/navbar_screen.dart';
 import 'package:mobile/services/indicateur_service.dart';
@@ -21,6 +22,11 @@ class _IndicateursPageState extends State<IndicateursPage> {
     try {
       final indicateursData = await IndicateurService.getLastIndicateursByBassin();
       // Trier les indicateurs par date de création
+      indicateursData.sort((a, b) {
+        DateTime dateTimeA = DateTime.parse(a['indicateurs']['createdAt']);
+        DateTime dateTimeB = DateTime.parse(b['indicateurs']['createdAt']);
+        return dateTimeB.compareTo(dateTimeA);
+      });
 
       setState(() {
         indicateurs = indicateursData;
@@ -34,7 +40,14 @@ class _IndicateursPageState extends State<IndicateursPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Indicateurs'),
+        title: Text(
+          'Indicateurs',
+          style: GoogleFonts.lato(
+            fontSize: 24.0,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: Colors.white, // Changer la couleur de fond de l'appbar si nécessaire
       ),
       body: indicateurs.isEmpty
           ? Center(
@@ -43,12 +56,75 @@ class _IndicateursPageState extends State<IndicateursPage> {
           : ListView.builder(
         itemCount: indicateurs.length,
         itemBuilder: (BuildContext context, index) {
-          final bassinData = indicateurs[index];
-          return BassinTile(bassinData: bassinData);
+          return BassinGroup(indicateurs: indicateurs, index: index);
         },
       ),
       bottomNavigationBar: NavbarScreen(),
     );
+  }
+}
+
+class BassinGroup extends StatelessWidget {
+  final List<Map<String, dynamic>> indicateurs;
+  final int index;
+
+  const BassinGroup({Key? key, required this.indicateurs, required this.index}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final bassinData = indicateurs[index];
+    final indicators = bassinData['indicateurs'];
+    final createdAt = DateTime.parse(indicators['createdAt']);
+    final difference = DateTime.now().difference(createdAt);
+    String dateInfo;
+
+    if (difference.inDays == 0) {
+      dateInfo = 'Today';
+    } else if (difference.inDays == 1) {
+      dateInfo = 'Yesterday';
+    } else if (difference.inDays <= 7) {
+      dateInfo = '${difference.inDays} days ago';
+    } else {
+      dateInfo = 'More than a week ago';
+    }
+
+    // Check if it's the first item or if the dateInfo changes
+    final bool isFirstItem = index == 0 || dateInfo != getDateInfo(indicateurs[index - 1]);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Show dateInfo only if it's the first item or if it changes
+        if (isFirstItem)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: Text(
+              dateInfo,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        BassinTile(bassinData: bassinData),
+        SizedBox(height: 10), // Espacement entre les cartes
+      ],
+    );
+  }
+
+  String getDateInfo(Map<String, dynamic> bassinData) {
+    final indicators = bassinData['indicateurs'];
+    final createdAt = DateTime.parse(indicators['createdAt']);
+    final difference = DateTime.now().difference(createdAt);
+    if (difference.inDays == 0) {
+      return 'Today';
+    } else if (difference.inDays == 1) {
+      return 'Yesterday';
+    } else if (difference.inDays <= 7) {
+      return '${difference.inDays} days ago';
+    } else {
+      return 'More than a week ago';
+    }
   }
 }
 
@@ -78,27 +154,29 @@ class BassinTile extends StatelessWidget {
               child: Center(
                 child: Text(
                   bassinName,
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ),
-            SizedBox(height: 8.0),
+            const SizedBox(height: 8.0),
             IndicatorRow(title: 'Temperature', value: indicators['temperature'], unit: '°C'),
-            Divider(),
+            const Divider(),
             IndicatorRow(title: 'pH', value: indicators['pH'], unit: ''),
-            Divider(),
+            const Divider(),
             IndicatorRow(title: 'Nitrate', value: indicators['nitrate'], unit: 'ppm'),
-            Divider(),
+            const Divider(),
             IndicatorRow(title: 'Nitrite', value: indicators['nitrite'], unit: 'ppm'),
-            Divider(),
+            const Divider(),
+            IndicatorRow(title: 'Level', value: indicators['level'], unit: 'mml'),
+            const Divider(),
             IndicatorRow(title: 'Salt', value: indicators['salt'], unit: ''),
-            Divider(),
+            const Divider(),
             IndicatorRow(
               title: 'Created At',
               value: formatDate(indicators['createdAt']),
               unit: '',
             ),
-            Divider(),
+            const Divider(),
             IndicatorRow(
               title: 'Hour',
               value: formatTime(indicators['createdAt']),
@@ -113,21 +191,12 @@ class BassinTile extends StatelessWidget {
   String formatDate(String dateTimeString) {
     final dateTime = DateTime.parse(dateTimeString);
     final formattedDate = DateFormat.yMMMd().format(dateTime);
-    final difference = DateTime.now().difference(dateTime);
-    if (difference.inDays > 0) {
-      return '$formattedDate (${difference.inDays} days ago)';
-    } else if (difference.inHours > 0) {
-      return '$formattedDate (${difference.inHours} hours ago)';
-    } else if (difference.inMinutes > 0) {
-      return '$formattedDate (${difference.inMinutes} minutes ago)';
-    } else {
-      return formattedDate;
-    }
+    return formattedDate;
   }
 
   String formatTime(String dateTimeString) {
     final dateTime = DateTime.parse(dateTimeString);
-    final formattedTime = DateFormat.Hm().format(dateTime);
+    final formattedTime = DateFormat.Hms().format(dateTime);
     return formattedTime;
   }
 }
