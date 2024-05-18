@@ -1,25 +1,25 @@
 import express from 'express';
-import passport from '../config/passport.js'; // Utilisez le fichier de configuration passport
+import { authenticateWithGoogle } from '../config/passport.js';
 
 const router = express.Router();
 
+router.post('/google-auth', async (req, res) => {
+  const { token } = req.body;
 
-router.get('/google',
-  passport.authenticate('google', { scope: ['profile', 'email'] }));
+  try {
+    if (!token) {
+      return res.status(400).json({ error: 'Token is required' });
+    }
 
-router.get('/google/callback',
-  passport.authenticate('google', { failureRedirect: '/' }),
-  (req, res) => {
-    // Successful authentication, redirect home.
-    res.redirect('/');
-  });
-  // Endpoint pour vérifier si l'utilisateur est authentifié avec succès
-router.get('/check', passport.authenticate('bearer', { session: false }), (req, res) => {
-  // Utilisateur authentifié avec succès via l'access token, renvoyer les informations de l'utilisateur
-  res.status(200).send({ user: req.user });
+    const user = await authenticateWithGoogle(token);
+    res.status(200).json(user);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 export default router;
+
 
 
 

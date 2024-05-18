@@ -25,6 +25,7 @@
     "express-session": "^1.18.0",
     "express-validator": "^7.0.1",
     "gmail-validation": "^0.0.4",
+    "google-auth-library": "^9.10.0",
     "jsonwebtoken": "^9.0.2",
     "mailgen": "^2.0.28",
     "mongoose": "^8.2.0",

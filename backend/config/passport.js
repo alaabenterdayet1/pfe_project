@@ -1,55 +1,39 @@
-import passport from 'passport';
-import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { UserModel } from '../models/User.js';
 import dotenv from 'dotenv';
 dotenv.config();
+import { OAuth2Client } from 'google-auth-library';
 
-// Configurer la stratégie Google OAuth2.0
-passport.use(new GoogleStrategy({
-  clientID: process.env.GOOGLE_CLIENT_ID,
-  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-  callbackURL: '/auth/google/callback'
-},
-async (accessToken, refreshToken, profile, done) => {
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+// Fonction pour authentifier et mettre à jour googleId
+async function authenticateWithGoogle(token) {
   try {
-      // Vérifier si l'utilisateur existe déjà dans la base de données
-      let user = await UserModel.findOne({ googleId: profile.id });
-      
-      if (!user) {
-          // Si l'utilisateur n'existe pas, le créer
-          user = new UserModel({
-              googleId: profile.id,
-              username: profile.displayName, // Vous pouvez choisir d'utiliser d'autres informations de profil
-              // Vous pouvez également choisir de ne pas créer de mot de passe pour les comptes Google OAuth2.0
-          });
-          await user.save();
-      }
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID, // Spécifiez l'ID client de votre application
+    });
+    const payload = ticket.getPayload();
+    const googleId = payload['sub']; // L'ID Google unique de l'utilisateur
 
-      // Créer un jeton JWT pour l'utilisateur
-      const token = jwt.sign({
-          userId: user._id,
-          username: user.username
-      }, process.env.JWT_SECRET, { expiresIn: "24h" });
+    if (!googleId) {
+      throw new Error('Google ID not found in token payload');
+    }
 
-      // Renvoyer le token et les informations de l'utilisateur
-      return done(null, { token, user });
+    // Recherchez l'utilisateur dans la base de données par son ID Google
+    let user = await UserModel.findOne({ googleId });
+
+    if (!user) {
+      // Si l'utilisateur n'existe pas, vous pouvez créer un nouveau compte pour lui
+      user = await UserModel.create({ googleId });
+    }
+
+    // Vous pouvez retourner l'utilisateur ou un jeton JWT ou autre chose selon vos besoins
+    return user;
   } catch (error) {
-      return done(error);
+    // Gérer les erreurs d'authentification
+    console.error('Error during authentication:', error.message);
+    throw new Error(`Authentication failed: ${error.message}`);
   }
-}));
+}
 
-// Sérialisation et désérialisation de l'utilisateur
-passport.serializeUser((user, done) => {
-  done(null, user.id);
-});
-
-passport.deserializeUser(async (id, done) => {
-  try {
-    const user = await UserModel.findById(id);
-    done(null, user);
-  } catch (error) {
-    done(error, null);
-  }
-});
-
-export default passport;
+export { authenticateWithGoogle };

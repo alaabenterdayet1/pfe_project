@@ -5,41 +5,42 @@ import { IndicateurModel } from '../models/Indicateur.js';
 
 // Fonction pour obtenir les indicateurs de chaque bassin
 export async function getLastIndicateursByBassin(req, res) {
-    const { bassinName } = req.params;
-
     try {
-        // Récupérer tous les indicateurs
-        const indicateurs = await IndicateurModel.find();
-        
-        // Récupérer les détails des bassins associés à ces indicateurs selon le nom de bassin spécifié
-        const bassinsWithIndicateurs = await Promise.all(indicateurs.map(async (indicator) => {
-            const bassin = await BassinModel.findById(indicator.bassin);
-            if (bassin && bassin.name === bassinName) {
-                return {
-                    bassin: bassin.name,
-                    indicateurs: indicator
-                };
-            } else {
-                // Si aucun bassin n'est trouvé ou si ce n'est pas le bon nom de bassin, renvoyer null
-                return null;
+        // Regrouper les indicateurs par bassin et obtenir le dernier indicateur pour chaque bassin
+        const latestIndicators = await IndicateurModel.aggregate([
+          { $sort: { createdAt: -1 } }, // Trier par date de création en ordre descendant
+          {
+            $group: {
+              _id: '$bassin',
+              latestIndicator: { $first: '$$ROOT' } // Obtenir le premier document de chaque groupe (dernier indicateur)
             }
+          },
+          { $replaceRoot: { newRoot: '$latestIndicator' } } // Remplacer la racine par le dernier indicateur
+        ]);
+    
+        // Récupérer les détails des bassins associés à ces derniers indicateurs
+        const bassinsWithIndicateurs = await Promise.all(latestIndicators.map(async (indicator) => {
+          const bassin = await BassinModel.findById(indicator.bassin);
+          if (bassin) {
+            return {
+              bassin: bassin.name,
+              indicateurs: indicator
+            };
+          } else {
+            // Si aucun bassin n'est trouvé, renvoyer null
+            return null;
+          }
         }));
-        
+    
         // Filtrer les éléments nuls avant de renvoyer la réponse
         const filteredBassinsWithIndicateurs = bassinsWithIndicateurs.filter((item) => item !== null);
-
-        // Si aucun indicateur n'est trouvé pour le bassin spécifié
-        if (filteredBassinsWithIndicateurs.length === 0) {
-            return res.status(200).json({ message: 'Aucun indicateur trouvé pour ce bassin' });
-        }
-
-        // Renvoyer les indicateurs trouvés
+    
         return res.status(200).json(filteredBassinsWithIndicateurs);
-    } catch (error) {
-        console.error(`Erreur lors de la récupération des indicateurs pour le ${bassinName} :`, error);
+      } catch (error) {
+        console.error('Erreur lors de la récupération des bassins avec leurs indicateurs :', error);
         return res.status(500).json({ message: 'Erreur lors de la récupération des données' });
+      }
     }
-}
 
 
 
@@ -273,3 +274,100 @@ export async function verifyIndicateurs(req, res) {
 }
 
 
+
+
+// Fonction pour afficher des alertes en fonction des indicateurs des bassins
+export async function afficheAlerte(req, res) {
+    try {
+        // Regrouper les indicateurs par bassin et obtenir le dernier indicateur pour chaque bassin
+        const latestIndicators = await IndicateurModel.aggregate([
+            { $sort: { createdAt: -1 } }, // Trier par date de création en ordre descendant
+            {
+                $group: {
+                    _id: '$bassin',
+                    latestIndicator: { $first: '$$ROOT' } // Obtenir le premier document de chaque groupe (dernier indicateur)
+                }
+            },
+            { $replaceRoot: { newRoot: '$latestIndicator' } } // Remplacer la racine par le dernier indicateur
+        ]);
+
+        // Récupérer les détails des bassins associés à ces derniers indicateurs
+        const bassinsWithIndicateurs = await Promise.all(latestIndicators.map(async (indicator) => {
+            const bassin = await BassinModel.findById(indicator.bassin);
+            if (bassin) {
+                return {
+                    bassin: bassin.name,
+                    indicateurs: indicator
+                };
+            }
+            return null; // Si aucun bassin n'est trouvé, renvoyer null
+        }));
+
+        // Filtrer les éléments nuls avant de procéder
+        const filteredBassinsWithIndicateurs = bassinsWithIndicateurs.filter((item) => item !== null);
+
+        // Vérifier les indicateurs et préparer les messages d'alerte
+        const alertes = filteredBassinsWithIndicateurs.map(({ bassin, indicateurs }) => {
+            const messages = [];
+
+            if (indicateurs.pH < 7) {
+                messages.push('pH trop bas');
+            } else if (indicateurs.pH > 8) {
+                messages.push('pH trop élevé');
+            } else if (indicateurs.pH < 7.5) {
+                messages.push('pH bas');
+            } else if (indicateurs.pH > 7.5) {
+                messages.push('pH élevé');
+            }
+
+            if (indicateurs.salt >= 40) {
+                messages.push('Sel trop élevé');
+            } else if (indicateurs.salt >= 30) {
+                messages.push('Sel élevé');
+            } else if (indicateurs.salt < 10) {
+                messages.push('Sel trop bas');
+            } else if (indicateurs.salt < 20) {
+                messages.push('Sel bas');
+            }
+
+            if (indicateurs.temperature < 14) {
+                messages.push('Température trop basse');
+            } else if (indicateurs.temperature > 20) {
+                messages.push('Température trop élevée');
+            } else if (indicateurs.temperature < 16) {
+                messages.push('Température basse');
+            } else if (indicateurs.temperature > 18) {
+                messages.push('Température élevée');
+            }
+
+            if (indicateurs.nitrate >= 8.0) {
+                messages.push('Nitrate trop élevé');
+            } else if (indicateurs.nitrate >= 6.0) {
+                messages.push('Nitrate élevé');
+            }
+
+            if (indicateurs.nitrite >= 0.8) {
+                messages.push('Nitrite trop élevé');
+            } else if (indicateurs.nitrite >= 0.5) {
+                messages.push('Nitrite élevé');
+            }
+
+            if (messages.length > 0) {
+                return {
+                    bassin,
+                    messages: [`Vidange nécessaire:`, ...messages]
+                };
+            } else {
+                return {
+                    bassin,
+                    messages: ['Pas de vidange nécessaire']
+                };
+            }
+        });
+
+        return res.status(200).json(alertes);
+    } catch (error) {
+        console.error('Erreur lors de l\'affichage des alertes :', error);
+        return res.status(500).json({ message: 'Erreur lors de la récupération des données' });
+    }
+}
