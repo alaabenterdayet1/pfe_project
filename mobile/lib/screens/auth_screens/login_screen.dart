@@ -1,8 +1,5 @@
-//import 'dart:ffi';
 import 'package:flutter/material.dart';
 import 'package:mobile/screens/auth_screens/reset_password.dart';
-//import 'package:mobile/screens/indicateur_screen.dart';
-//import 'package:mobile/screens/indicateur_screen.dart';
 import 'package:mobile/screens/indicateur_screen2.dart';
 import '../../services/auth_service.dart';
 import '../../services/google_sign in_services.dart';
@@ -10,7 +7,8 @@ import '../../widgets/login_widgets/login_SqareTile_widdget.dart';
 import 'register_screen.dart';
 import 'package:mobile/widgets/login_widgets/login_widgets.dart';
 import 'package:mobile/widgets/login_widgets/login_button_widgets.dart';
-//import 'package:mobile/screens/auth_screens/users_screen.dart';
+
+
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -49,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
         final loginResult = await AuthService.loginUser(credentials);
 
         if (loginResult) {
-       
+
           Navigator.pushReplacement(
               context, MaterialPageRoute(builder: (context) => IndicateurScreen()));
         } else {
@@ -88,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 25),
                     Text(
-                      'Welcome To Djerba Explore App',
+                      'Welcome To Djerba Explore',
                       style: TextStyle(
                         color: Colors.grey[700],
                         fontSize: 22,
@@ -122,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                         ),
                         Positioned(
-                          left: 300,
+                          left: 290,
                           child: IconButton(
                             icon: Icon(
                               _isObscure ? Icons.visibility_off : Icons.visibility,
@@ -215,7 +213,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             Navigator.push(context, MaterialPageRoute(builder: (context) => RegisterScreen()));
                           },
                           child: const Text(
-                            'Register maintenant',
+                            'Register now',
                             style: TextStyle(
                               color: Colors.blue,
                               fontWeight: FontWeight.bold,

@@ -9,6 +9,7 @@ import 'package:mobile/widgets/settings_widgets/setting_item.dart';
 
 import '../../services/auth_service.dart';
 import '../auth_screens/users_screen.dart';
+import 'all_bassin_screen.dart';
 
 class AccountScreen1 extends StatefulWidget {
   const AccountScreen1({super.key});
@@ -110,7 +111,7 @@ class _AccountScreenState extends State<AccountScreen1> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => UsersScreen()),
+                      MaterialPageRoute(builder: (context) => AllBassinsScreen ()),
                     );
                   },
                 ),

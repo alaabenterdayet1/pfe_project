@@ -157,19 +157,6 @@ class _AccountScreenState extends State<AccountScreen> {
                 },
               ),
               const SizedBox(height: 20),
-              SettingSwitch(
-                title: "Dark Mode",
-                icon: Ionicons.moon,
-                bgColor: Colors.black87,
-                iconColor: Colors.white,
-                value: isDarkMode,
-                onTap: (value) {
-                  setState(() {
-                    isDarkMode = value;
-                  });
-                },
-              ),
-              const SizedBox(height: 20),
               SettingItem(
                 title: "Log Out",
                 icon: Ionicons.log_out_outline,

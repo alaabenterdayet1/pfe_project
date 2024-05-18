@@ -61,7 +61,7 @@ class NavbarScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) =>  PushNotificationSender()), // Lien vers IndicateurScreen
+                  MaterialPageRoute(builder: (context) =>  NotificationScreen()), // Lien vers IndicateurScreen
                 );
               },
             ),

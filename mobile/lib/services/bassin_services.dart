@@ -20,24 +20,68 @@ class BassinService {
   }
 
   // Méthode pour ajouter un nouveau bassin
-  Future<String> addBassin(String name) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/addBassin'),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
-        body: jsonEncode(<String, String>{
-          'name': name,
-        }),
-      );
-      if (response.statusCode == 200) {
-        return 'Bassin ajouté avec succès';
-      } else {
-        throw Exception('Failed to add bassin');
-      }
-    } catch (e) {
-      throw Exception('Failed to add bassin: $e');
+  Future<Map<String, dynamic>> addBassin(Map<String, dynamic> bassinData) async {
+    final url = Uri.parse('$baseUrl/addBassin');
+    final response = await http.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(bassinData),
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to add bassin: ${response.body}');
+    }
+  }
+
+  // Méthode pour récupérer tous les bassins
+  Future<List<dynamic>> getAllBassins() async {
+    final url = Uri.parse('$baseUrl/getAllBassins');
+    final response = await http.get(url);
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to load bassins: ${response.body}');
+    }
+  }
+
+  // Méthode pour mettre à jour un bassin spécifique par son ID
+  Future<Map<String, dynamic>> updateBassin(String id, Map<String, dynamic> bassinData) async {
+    final url = Uri.parse('$baseUrl/updateBassin/$id');
+    final response = await http.put(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(bassinData),
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to update bassin: ${response.body}');
+    }
+  }
+
+  // Méthode pour supprimer un bassin spécifique par son ID
+  Future<Map<String, dynamic>> deleteBassin(String id, String name) async {
+    final url = Uri.parse('$baseUrl/deleteBassin/$id');
+    final response = await http.delete(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'name': name}),
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to delete bassin: ${response.body}');
     }
   }
 

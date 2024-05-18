@@ -75,7 +75,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 25),
                     Text(
-                      'Welcome To Djerba Explore App',
+                      'Welcome To Djerba Explore ',
                       style: TextStyle(
                         color: Colors.grey[700],
                         fontSize: 22,
@@ -122,7 +122,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           },
                         ),
                         Positioned(
-                          left: 300,
+                          left: 290,
                           child: IconButton(
                             icon: Icon(
                               _isObscurePassword ? Icons.visibility_off : Icons.visibility,
@@ -153,7 +153,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           },
                         ),
                         Positioned(
-                          left: 300,
+                          left: 290,
                           child: IconButton(
                             icon: Icon(
                               _isObscureRePassword ? Icons.visibility_off : Icons.visibility,
@@ -206,12 +206,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       children:  [
                         GestureDetector(
                           onTap: signInWithGoogle,
-                          child: SquareTile(
+                          child: const SquareTile(
                               imagePath: 'images/google.png'
                           ),
                         ),
-                        SizedBox(width: 25),
-                        SquareTile(imagePath: 'images/apple.png')
+                        const SizedBox(width: 25),
+                        const SquareTile(imagePath: 'images/apple.png')
                       ],
                     ),
                     const SizedBox(height: 20),
@@ -227,7 +227,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           onTap: () {
                             Navigator.push(context, MaterialPageRoute(builder: (context) => LoginScreen()));
                           },
-                          child: Text(
+                          child: const Text(
                             'Connectez-vous ici',
                             style: TextStyle(
                               color: Colors.blue,

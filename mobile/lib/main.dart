@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/screens/auth_screens/login_screen.dart';
-//import 'package:mobile/screens/indicateur_screen.dart';
-
 
 void main() {
   runApp(MyApp());
@@ -16,7 +14,7 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
-      home: LoginScreen(), // Définir la page de connexion comme page d'accueil
+      home:  LoginScreen(), // Définir la page de connexion comme page d'accueil
     );
   }
 }
