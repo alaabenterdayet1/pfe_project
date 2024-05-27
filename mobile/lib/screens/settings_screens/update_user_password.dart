@@ -37,8 +37,8 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
           context: context,
           builder: (BuildContext context) {
             return AlertDialog(
-              title: Text('Success'),
-              content: Text('User updated successfully'),
+              title: Text('Succès'),
+              content: Text('Utilisateur mis à jour avec succès'),
               actions: [
                 TextButton(
                   onPressed: () {
@@ -68,8 +68,10 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[300],
       appBar: AppBar(
-        title: Text('Update User'),
+        title: Text('Mettre à jour l\'utilisateur'),
+        backgroundColor: Colors.grey[300],
       ),
       body: Padding(
         padding: EdgeInsets.all(16.0),
@@ -83,7 +85,13 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
                 controller: _oldPasswordController,
                 obscureText: !_showOldPassword,
                 decoration: InputDecoration(
-                  labelText: 'Old Password',
+                  labelText: 'Ancien mot de passe',
+                  hintText: 'Entrez votre ancien mot de passe',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
                   suffixIcon: IconButton(
                     icon: Icon(_showOldPassword ? Icons.visibility : Icons.visibility_off),
                     onPressed: () {
@@ -95,7 +103,7 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Old Password is required';
+                    return 'L\'ancien mot de passe est requis';
                   }
                   return null;
                 },
@@ -105,7 +113,13 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
                 controller: _newPasswordController,
                 obscureText: !_showNewPassword,
                 decoration: InputDecoration(
-                  labelText: 'New Password',
+                  labelText: 'Nouveau mot de passe',
+                  hintText: 'Entrez votre nouveau mot de passe',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
                   suffixIcon: IconButton(
                     icon: Icon(_showNewPassword ? Icons.visibility : Icons.visibility_off),
                     onPressed: () {
@@ -117,7 +131,7 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'New Password is required';
+                    return 'Le nouveau mot de passe est requis';
                   }
                   return null;
                 },
@@ -127,7 +141,13 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
                 controller: _rePasswordController,
                 obscureText: !_showRePassword,
                 decoration: InputDecoration(
-                  labelText: 'Re-enter New Password',
+                  labelText: 'Confirmer le nouveau mot de passe',
+                  hintText: 'Confirmez votre nouveau mot de passe',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
                   suffixIcon: IconButton(
                     icon: Icon(_showRePassword ? Icons.visibility : Icons.visibility_off),
                     onPressed: () {
@@ -139,7 +159,7 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Re-enter New Password is required';
+                    return 'La confirmation du mot de passe est requise';
                   }
                   return null;
                 },
@@ -147,7 +167,16 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
               SizedBox(height: 16.0),
               ElevatedButton(
                 onPressed: _updateUser,
-                child: Text('Update'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.black,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.0),
+                  ),
+                ),
+                child: Text(
+                  'Mettre à jour',
+                  style: TextStyle(color: Colors.white),
+                ),
               ),
               if (_errorMessages.isNotEmpty)
                 Padding(

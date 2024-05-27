@@ -10,7 +10,7 @@ import 'package:mobile/widgets/settings_widgets/setting_switch.dart';
 
 import '../../services/auth_service.dart';
 import 'account_screen1.dart';
-
+import 'language_list_screen.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({Key? key}) : super(key: key);
@@ -27,7 +27,9 @@ class _AccountScreenState extends State<AccountScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () {},
+          onPressed: () {
+            Navigator.pop(context);
+          },
           icon: const Icon(Ionicons.chevron_back_outline),
         ),
         leadingWidth: 80,
@@ -39,7 +41,7 @@ class _AccountScreenState extends State<AccountScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                "Settings",
+                "Paramètres",
                 style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
@@ -47,7 +49,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 40),
               const Text(
-                "Account",
+                "Compte",
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w500,
@@ -66,7 +68,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           return CircularProgressIndicator();
                         } else {
                           if (snapshot.hasError) {
-                            return Text('Error: ${snapshot.error}');
+                            return Text('Erreur : ${snapshot.error}');
                           } else if (snapshot.hasData) {
                             User? user = snapshot.data;
                             return Row(
@@ -78,7 +80,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                       Row(
                                         children: [
                                           const Text(
-                                            'Username: ',
+                                            'Nom d\'utilisateur : ',
                                             style: TextStyle(
                                               fontSize: 18,
                                               fontWeight: FontWeight.w500,
@@ -91,12 +93,11 @@ class _AccountScreenState extends State<AccountScreen> {
                                               fontWeight: FontWeight.w500,
                                             ),
                                           ),
-
                                         ],
                                       ),
                                       SizedBox(height: 10),
                                       Text(
-                                        'Role: ${user.role}',
+                                        'Rôle : ${user.role}',
                                         style: const TextStyle(
                                           fontSize: 14,
                                           color: Colors.grey,
@@ -118,7 +119,7 @@ class _AccountScreenState extends State<AccountScreen> {
                               ],
                             );
                           } else {
-                            return Text('User details not found');
+                            return Text('Détails de l\'utilisateur non trouvés');
                           }
                         }
                       },
@@ -128,7 +129,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 40),
               const Text(
-                "Settings",
+                "Paramètres",
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w500,
@@ -136,16 +137,23 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 20),
               SettingItem(
-                title: "Language",
+                title: "Langue",
                 icon: Ionicons.earth,
                 bgColor: Colors.orange.shade100,
                 iconColor: Colors.orange,
-                value: "English",
-                onTap: () {},
+                value: "Français",
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => LanguageList(title: 'Exemple de sélection de langue'),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 20),
               SettingSwitch(
-                title: "notifications",
+                title: "Notifications",
                 icon: Ionicons.notifications,
                 bgColor: Colors.blue.shade100,
                 iconColor: Colors.blue,
@@ -158,7 +166,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 20),
               SettingItem(
-                title: "Log Out",
+                title: "Déconnexion",
                 icon: Ionicons.log_out_outline,
                 bgColor: Colors.red.shade100,
                 iconColor: Colors.red,

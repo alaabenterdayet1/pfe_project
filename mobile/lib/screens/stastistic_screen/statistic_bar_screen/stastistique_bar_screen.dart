@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'package:mobile/screens/dropdownlist_screen/dropdown_list_screen.dart';
 import 'package:mobile/screens/navbar_screen.dart';
@@ -8,8 +6,11 @@ import 'package:mobile/screens/stastistic_screen/statistic_line_screen/stastique
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:mobile/screens/dropdownlist_screen/dropdown_list_screen1.dart';
 
+import '../../../services/indicateur_service.dart';
+
+
 class StatisticsBarPage extends StatefulWidget {
-  const StatisticsBarPage({super.key});
+  const StatisticsBarPage({Key? key}) : super(key: key);
 
   @override
   _StatisticsBarPageState createState() => _StatisticsBarPageState();
@@ -20,25 +21,20 @@ class _StatisticsBarPageState extends State<StatisticsBarPage> {
   String selectedBassin = 'bassin1';
 
   Future<void> fetchIndicateursByBassinName(String bassinName) async {
-    final response = await http.get(Uri.parse(
-        'http://10.0.2.2:8000/indicateurs/allIndicateursByBassinName/$bassinName'));
+    try {
+      List<Map<String, dynamic>> bassinsWithIndicateurs =
+      await IndicateurService.getAllIndicateursByBassinName(bassinName);
 
-    if (response.statusCode == 200) {
+      bassinsWithIndicateurs.sort((a, b) {
+        final DateTime dateA = DateTime.parse(a['indicateurs']['createdAt']);
+        final DateTime dateB = DateTime.parse(b['indicateurs']['createdAt']);
+        return dateA.compareTo(dateB);
+      });
+
+      List<Map<String, dynamic>> lastSevenBassins =
+      bassinsWithIndicateurs.take(7).toList();
+
       setState(() {
-        final List<dynamic> bassinsWithIndicateurs =
-        json.decode(response.body);
-
-        bassinsWithIndicateurs.sort((a, b) {
-          final DateTime dateA =
-          DateTime.parse(a['indicateurs']['createdAt']);
-          final DateTime dateB =
-          DateTime.parse(b['indicateurs']['createdAt']);
-          return dateA.compareTo(dateB);
-        });
-
-        final List<dynamic> lastSevenBassins =
-        bassinsWithIndicateurs.take(7).toList();
-
         chartData = lastSevenBassins.asMap().entries.map((entry) {
           final indicateurs = entry.value['indicateurs'];
           final createdAt = DateTime.parse(indicateurs['createdAt']);
@@ -47,8 +43,9 @@ class _StatisticsBarPageState extends State<StatisticsBarPage> {
           return ChartData(formattedDate, temperature, entry.key);
         }).toList();
       });
-    } else {
-      throw Exception('Failed to load data');
+    } catch (e) {
+      print('Error: $e');
+      // Gérer l'erreur ici
     }
   }
 

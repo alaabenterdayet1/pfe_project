@@ -104,8 +104,7 @@ class _Ph_StatisticsBarPageState extends State<Ph_StatisticsBarPage> {
   String selectedBassin = 'bassin1';
 
   Future<void> fetchIndicateursByBassinName(String bassinName) async {
-    final response = await http.get(Uri.parse(
-        'http://10.0.2.2:8000/indicateurs/allIndicateursByBassinName/$bassinName'));
+    final response = await http.get(Uri.parse('http://10.0.2.2:8000/indicateurs/allIndicateursByBassinName/$bassinName'));
 
     if (response.statusCode == 200) {
       setState(() {

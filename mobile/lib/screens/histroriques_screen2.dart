@@ -38,7 +38,7 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
         isLoading = false;
       });
     } else {
-      throw Exception('Failed to load indicateurs');
+      throw Exception('Échec du chargement des indicateurs');
     }
   }
 
@@ -49,7 +49,7 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
         selectedBassin = bassinsNames.isNotEmpty ? bassinsNames.first : '';
       });
     } catch (e) {
-      print('Failed to load bassins names: $e');
+      print('Échec du chargement des noms de bassins : $e');
     }
   }
 
@@ -90,22 +90,22 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
           String dateInfo;
 
           if (difference.inDays == 0) {
-            dateInfo = 'Today';
+            dateInfo = 'Aujourd\'hui';
           } else if (difference.inDays == 1) {
-            dateInfo = 'Yesterday';
+            dateInfo = 'Hier';
           } else if (difference.inDays <= 7) {
-            dateInfo = '${difference.inDays} days ago';
+            dateInfo = 'Il y a ${difference.inDays} jours';
           } else {
-            dateInfo = 'More than a week ago';
+            dateInfo = 'Il y a plus d\'une semaine';
           }
 
-          // Check if it's the first item or if the dateInfo changes
+          // Vérifiez si c'est le premier élément ou si le dateInfo change
           final bool isFirstItem = index == 0 || dateInfo != getDateInfo(indicateurs[index - 1]);
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Show dateInfo only if it's the first item or if it changes
+              // Afficher dateInfo seulement si c'est le premier élément ou si ça change
               if (isFirstItem)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -138,7 +138,7 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
                         ),
                       ),
                       const SizedBox(height: 8.0),
-                      IndicatorRow(title: 'Temperature', value: indicateur['indicateurs']['temperature'], unit: '°C'),
+                      IndicatorRow(title: 'Température', value: indicateur['indicateurs']['temperature'], unit: '°C'),
                       const Divider(),
                       IndicatorRow(title: 'pH', value: indicateur['indicateurs']['pH'], unit: ''),
                       const Divider(),
@@ -146,18 +146,18 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
                       const Divider(),
                       IndicatorRow(title: 'Nitrite', value: indicateur['indicateurs']['nitrite'], unit: 'ppm'),
                       const Divider(),
-                      IndicatorRow(title: 'Level', value: indicateur['indicateurs']['level'], unit: 'mml'),
+                      IndicatorRow(title: 'Niveau', value: indicateur['indicateurs']['level'], unit: 'mml'),
                       const Divider(),
-                      IndicatorRow(title: 'Salt', value: indicateur['indicateurs']['salt'], unit: ''),
+                      IndicatorRow(title: 'Sel', value: indicateur['indicateurs']['salt'], unit: ''),
                       const Divider(),
                       IndicatorRow(
-                        title: 'Created At',
+                        title: 'Créé le',
                         value: formatDate(indicateur['indicateurs']['createdAt']),
                         unit: '',
                       ),
                       const Divider(),
                       IndicatorRow(
-                        title: 'Hour',
+                        title: 'Heure',
                         value: formatTime(indicateur['indicateurs']['createdAt']),
                         unit: '',
                       ),
@@ -198,11 +198,11 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
     final formattedDate = DateFormat.yMMMd().format(dateTime);
     final difference = DateTime.now().difference(dateTime);
     if (difference.inDays > 0) {
-      return '$formattedDate (${difference.inDays} days ago)';
+      return '$formattedDate (Il y a ${difference.inDays} jours)';
     } else if (difference.inHours > 0) {
-      return '$formattedDate (${difference.inHours} hours ago)';
+      return '$formattedDate (Il y a ${difference.inHours} heures)';
     } else if (difference.inMinutes > 0) {
-      return '$formattedDate (${difference.inMinutes} minutes ago)';
+      return '$formattedDate (Il y a ${difference.inMinutes} minutes)';
     } else {
       return formattedDate;
     }
@@ -218,13 +218,13 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
     final createdAt = DateTime.parse(indicateur['indicateurs']['createdAt']);
     final difference = DateTime.now().difference(createdAt);
     if (difference.inDays == 0) {
-      return 'Today';
+      return 'Aujourd\'hui';
     } else if (difference.inDays == 1) {
-      return 'Yesterday';
+      return 'Hier';
     } else if (difference.inDays <= 7) {
-      return '${difference.inDays} days ago';
+      return 'Il y a ${difference.inDays} jours';
     } else {
-      return 'More than a week ago';
+      return 'Il y a plus d\'une semaine';
     }
   }
 }

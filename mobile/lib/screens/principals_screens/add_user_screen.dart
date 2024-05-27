@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../models/user.dart';
 import '../../services/api_service.dart';
 
-
 class AddUserScreen extends StatefulWidget {
   final User? user;
 
@@ -15,42 +14,49 @@ class AddUserScreen extends StatefulWidget {
 class _AddUserScreenState extends State<AddUserScreen> {
   late TextEditingController _usernameController;
   late TextEditingController _emailController;
-  late TextEditingController _roleController;
   late TextEditingController _passwordController;
+  String? _selectedRole;
 
   @override
   void initState() {
     super.initState();
     _usernameController = TextEditingController(text: widget.user?.username ?? '');
     _emailController = TextEditingController(text: widget.user?.email ?? '');
-    _roleController = TextEditingController(text: widget.user?.role ?? '');
     _passwordController = TextEditingController();
+    _selectedRole = widget.user?.role ?? 'user';  // Default to 'user' if no role is provided
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[300],
       appBar: AppBar(
         title: Text(widget.user == null ? 'Ajouter un utilisateur' : 'Modifier un utilisateur'),
-        backgroundColor: Colors.deepPurple, // Couleur personnalisée de la barre d'app
+        backgroundColor: Colors.grey[300],
       ),
-      body: SingleChildScrollView( // Permet le défilement si le clavier couvre le formulaire
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildTextField(_usernameController, 'Nom d\'utilisateur *', Icons.person_outline),
             _buildTextField(_emailController, 'Email *', Icons.email),
-            _buildTextField(_roleController, 'Rôle *', Icons.work_outline),
+            _buildRoleDropdown(),
             _buildPasswordField(),
             SizedBox(height: 20),
             ElevatedButton(
               onPressed: _submitUser,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green, // Couleur du bouton
-                padding: EdgeInsets.symmetric(vertical: 12), // Hauteur du bouton
+                backgroundColor: Colors.black,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                padding: EdgeInsets.symmetric(vertical: 12),
               ),
-              child: Text(widget.user == null ? 'Ajouter' : 'Enregistrer les modifications'),
+              child: Text(
+                widget.user == null ? 'Ajouter' : 'Enregistrer les modifications',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         ),
@@ -65,10 +71,47 @@ class _AddUserScreenState extends State<AddUserScreen> {
         controller: controller,
         decoration: InputDecoration(
           labelText: label,
+          hintText: label,
+          filled: true,
+          fillColor: Colors.white,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(25.0), // Bordure arrondie
+            borderRadius: BorderRadius.circular(10.0),
           ),
-          prefixIcon: Icon(icon), // Icône à l'intérieur du champ
+          prefixIcon: Icon(icon),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRoleDropdown() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16.0),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: 'Rôle *',
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10.0),
+          ),
+          prefixIcon: Icon(Icons.work_outline),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: _selectedRole,
+            isExpanded: true,
+            items: <String>['admin', 'user'].map((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value),
+              );
+            }).toList(),
+            onChanged: (String? newValue) {
+              setState(() {
+                _selectedRole = newValue!;
+              });
+            },
+          ),
         ),
       ),
     );
@@ -79,11 +122,14 @@ class _AddUserScreenState extends State<AddUserScreen> {
       padding: const EdgeInsets.only(bottom: 16.0),
       child: TextField(
         controller: _passwordController,
-        obscureText: true, // Masquer le texte pour le mot de passe
+        obscureText: true,
         decoration: InputDecoration(
           labelText: 'Mot de passe *',
+          hintText: 'Entrez votre mot de passe',
+          filled: true,
+          fillColor: Colors.white,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(25.0),
+            borderRadius: BorderRadius.circular(10.0),
           ),
           prefixIcon: Icon(Icons.lock_outline),
         ),
@@ -91,13 +137,11 @@ class _AddUserScreenState extends State<AddUserScreen> {
     );
   }
 
-
   Future<void> _submitUser() async {
     try {
-      // Vérification des champs obligatoires
       if (_usernameController.text.trim().isEmpty ||
           _emailController.text.trim().isEmpty ||
-          _roleController.text.trim().isEmpty ||
+          _selectedRole == null ||
           _passwordController.text.trim().isEmpty) {
         showDialog(
           context: context,
@@ -112,17 +156,17 @@ class _AddUserScreenState extends State<AddUserScreen> {
             ],
           ),
         );
-        return; // Arrêter la fonction si des champs obligatoires sont vides
+        return;
       }
 
       final newUser = User(
         id: widget.user?.id ?? '',
         username: _usernameController.text.trim(),
         email: _emailController.text.trim(),
-        role: _roleController.text.trim(),
+        role: _selectedRole!,
         password: _passwordController.text.trim(),
         profile: _usernameController.text.trim(),
-        active: true, // You may need to handle active status separately
+        active: true,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -133,15 +177,14 @@ class _AddUserScreenState extends State<AddUserScreen> {
         await ApiService.updateUser(newUser);
       }
 
-      Navigator.pop(context, true); // Return true to indicate success
+      Navigator.pop(context, true);
     } catch (e) {
       print('Error saving user: $e');
-      // Handle error saving user
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text('Error'),
-          content: Text('Failed to save user'),
+          title: Text('Erreur'),
+          content: Text('Échec de l\'enregistrement de l\'utilisateur'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),

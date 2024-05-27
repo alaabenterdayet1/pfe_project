@@ -171,8 +171,8 @@ export async function updateBassin(req, res) {
       }
 
       // Vérifier si le nom fourni correspond au nom du bassin à exclure ("bassin1" ou "bassin2" dans ce cas)
-      if (existingBassin.name === "bassin1" || existingBassin.name === "bassin2") {
-          return res.status(400).json({ message: 'Les bassins "bassin1" et "bassin2" ne peuvent pas être modifiés.' });
+      if (existingBassin.name === "bassin1" || existingBassin.name === "bassin2" || existingBassin.name === "bassin3") {
+          return res.status(400).json({ message: 'Les bassins "bassin1" et "bassin2 et bassin3 " ne peuvent pas être modifiés.' });
       }
 
       // Vérifier si le nouveau nom du bassin existe déjà dans la base de données

@@ -32,7 +32,7 @@ class _IndicateursPageState extends State<IndicateursPage> {
         indicateurs = indicateursData;
       });
     } catch (e) {
-      print('Error: $e');
+      print('Erreur : $e');
     }
   }
 
@@ -79,13 +79,13 @@ class BassinGroup extends StatelessWidget {
     String dateInfo;
 
     if (difference.inDays == 0) {
-      dateInfo = 'Today';
+      dateInfo = 'Aujourd\'hui';
     } else if (difference.inDays == 1) {
-      dateInfo = 'Yesterday';
+      dateInfo = 'Hier';
     } else if (difference.inDays <= 7) {
-      dateInfo = '${difference.inDays} days ago';
+      dateInfo = 'Il y a ${difference.inDays} jours';
     } else {
-      dateInfo = 'More than a week ago';
+      dateInfo = 'Il y a plus d\'une semaine';
     }
 
     // Check if it's the first item or if the dateInfo changes
@@ -117,13 +117,13 @@ class BassinGroup extends StatelessWidget {
     final createdAt = DateTime.parse(indicators['createdAt']);
     final difference = DateTime.now().difference(createdAt);
     if (difference.inDays == 0) {
-      return 'Today';
+      return 'Aujourd\'hui';
     } else if (difference.inDays == 1) {
-      return 'Yesterday';
+      return 'Hier';
     } else if (difference.inDays <= 7) {
-      return '${difference.inDays} days ago';
+      return 'Il y a ${difference.inDays} jours';
     } else {
-      return 'More than a week ago';
+      return 'Il y a plus d\'une semaine';
     }
   }
 }
@@ -159,7 +159,7 @@ class BassinTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8.0),
-            IndicatorRow(title: 'Temperature', value: indicators['temperature'], unit: '°C'),
+            IndicatorRow(title: 'Température', value: indicators['temperature'], unit: '°C'),
             const Divider(),
             IndicatorRow(title: 'pH', value: indicators['pH'], unit: ''),
             const Divider(),
@@ -167,18 +167,18 @@ class BassinTile extends StatelessWidget {
             const Divider(),
             IndicatorRow(title: 'Nitrite', value: indicators['nitrite'], unit: 'ppm'),
             const Divider(),
-            IndicatorRow(title: 'Level', value: indicators['level'], unit: 'mml'),
+            IndicatorRow(title: 'Niveau', value: indicators['level'], unit: 'mml'),
             const Divider(),
-            IndicatorRow(title: 'Salt', value: indicators['salt'], unit: ''),
+            IndicatorRow(title: 'Sel', value: indicators['salt'], unit: ''),
             const Divider(),
             IndicatorRow(
-              title: 'Created At',
+              title: 'Créé le',
               value: formatDate(indicators['createdAt']),
               unit: '',
             ),
             const Divider(),
             IndicatorRow(
-              title: 'Hour',
+              title: 'Heure',
               value: formatTime(indicators['createdAt']),
               unit: '',
             ),

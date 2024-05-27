@@ -32,15 +32,16 @@ class _UsersScreenState extends State<UsersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[300],
       appBar: AppBar(
         title: Text('Utilisateurs'),
-        backgroundColor: Colors.indigo, // Couleur de la barre d'application
+        backgroundColor: Colors.grey[300],
       ),
       body: _buildUserList(),
       floatingActionButton: FloatingActionButton(
         onPressed: _navigateToAddUserScreen,
         child: Icon(Icons.add),
-        backgroundColor: Colors.green, // Couleur du bouton d'action flottant
+        backgroundColor: Colors.white70,
       ),
     );
   }
@@ -49,7 +50,7 @@ class _UsersScreenState extends State<UsersScreen> {
     if (_users.isEmpty) {
       return Center(
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Colors.red), // Couleur du CircularProgressIndicator
+          valueColor: AlwaysStoppedAnimation<Color>(Colors.red),
         ),
       );
     } else {
@@ -57,16 +58,21 @@ class _UsersScreenState extends State<UsersScreen> {
         itemCount: _users.length,
         itemBuilder: (context, index) {
           final user = _users[index];
-          return Card( // Utilisation de Card pour un effet visuel amélioré
-            elevation: 4.0, // Ombre sous la carte
-            margin: EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0), // Marge autour de la carte
+          return Card(
+            elevation: 4.0,
+            margin: EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10.0),
+            ),
             child: ListTile(
-              title: Text(user.username, style: TextStyle(fontWeight: FontWeight.bold)), // Nom en gras
+              title: Text(
+                user.username,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(user.email),
-
                   Text('Rôle: ${user.role}'),
                 ],
               ),
@@ -74,11 +80,11 @@ class _UsersScreenState extends State<UsersScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    icon: Icon(Icons.edit, color: Colors.orange), // Icône de modification en couleur
+                    icon: Icon(Icons.edit, color: Colors.orange),
                     onPressed: () => _navigateToEditUserScreen(user),
                   ),
                   IconButton(
-                    icon: Icon(Icons.delete, color: Colors.red), // Icône de suppression en couleur
+                    icon: Icon(Icons.delete, color: Colors.red),
                     onPressed: () => _confirmDeleteUser(user.id),
                   ),
                 ],
@@ -125,7 +131,7 @@ class _UsersScreenState extends State<UsersScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('User deleted successfully'),
+          content: Text('Utilisateur supprimé avec succès'),
           backgroundColor: Colors.green,
         ),
       );
@@ -133,7 +139,7 @@ class _UsersScreenState extends State<UsersScreen> {
       print('Error deleting user: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Failed to delete user'),
+          content: Text('Échec de la suppression de l\'utilisateur'),
           backgroundColor: Colors.red,
         ),
       );

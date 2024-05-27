@@ -20,7 +20,7 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
   void initState() {
     super.initState();
     fetchIndicateurs('bassin1');
-    _timer = Timer.periodic(const Duration(seconds: 120), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       fetchIndicateurs('bassin1');
     });
   }
