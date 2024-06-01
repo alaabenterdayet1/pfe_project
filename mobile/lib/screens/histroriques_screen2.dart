@@ -17,6 +17,7 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
   bool isLoading = false;
   final BassinService bassinService = BassinService();
   String selectedBassin = 'bassin1';
+  DateTime? selectedDate; // Date sélectionnée pour le filtre
 
   @override
   void initState() {
@@ -53,6 +54,49 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
     }
   }
 
+  Future<void> _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      builder: (BuildContext context, Widget? child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            primaryColor: Colors.grey, // Couleur du texte du header (bouton OK)
+            hintColor: Colors.black, // Couleur du bouton Annuler
+            colorScheme: const ColorScheme.light(
+              primary: Colors.blueGrey, // Couleur du bouton OK
+              onPrimary: Colors.white, // Couleur du texte du bouton OK
+              surface: Colors.white, // Fond du sélecteur de date
+              onSurface: Colors.black, // Couleur du texte des dates
+            ),
+            dialogBackgroundColor: Colors.white, // Fond du dialogue
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null && picked != selectedDate) {
+      setState(() {
+        selectedDate = picked;
+      });
+      _filterIndicateursByDate();
+    }
+  }
+
+  void _filterIndicateursByDate() {
+    if (selectedDate == null) return;
+    setState(() {
+      indicateurs = indicateurs.where((indicateur) {
+        final createdAt = DateTime.parse(indicateur['indicateurs']['createdAt']);
+        return createdAt.year == selectedDate!.year &&
+            createdAt.month == selectedDate!.month &&
+            createdAt.day == selectedDate!.day;
+      }).toList();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -70,6 +114,10 @@ class _HistoriqueScreenPageState extends State<HistoriqueScreenPage> {
                 fetchIndicateurs(selectedBassin);
               },
             ),
+          ),
+          IconButton(
+            icon: Icon(Icons.filter_alt),
+            onPressed: () => _selectDate(context),
           ),
         ],
       ),

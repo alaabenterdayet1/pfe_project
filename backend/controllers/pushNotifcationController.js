@@ -123,10 +123,7 @@ export async function afficheAlerte(req, res) {
             } else if (indicateurs.salt < 5) {
                 messages.push('Sel trop bas');
                 issuesCount++;
-            } else if (indicateurs.salt < 10) {
-                messages.push('Sel bas');
-                issuesCount++;
-            }
+            } 
 
             if (indicateurs.temperature < 14) {
                 messages.push('Température trop basse');
@@ -166,6 +163,75 @@ export async function afficheAlerte(req, res) {
         });
 
         return res.status(200).json(alertes);
+    } catch (error) {
+        console.error('Erreur lors de l\'affichage des alertes :', error);
+        return res.status(500).json({ message: 'Erreur lors de la récupération des données' });
+    }
+}
+
+// affiche alerte notife
+export async function afficheAlerteNotif(req, res) {
+    try {
+        // Regrouper les indicateurs par bassin et obtenir le dernier indicateur pour chaque bassin
+        const latestIndicators = await IndicateurModel.aggregate([
+            { $sort: { createdAt: -1 } }, // Trier par date de création en ordre descendant
+            {
+                $group: {
+                    _id: '$bassin',
+                    latestIndicator: { $first: '$$ROOT' } // Obtenir le premier document de chaque groupe (dernier indicateur)
+                }
+            },
+            { $replaceRoot: { newRoot: '$latestIndicator' } } // Remplacer la racine par le dernier indicateur
+        ]);
+
+        // Récupérer les détails des bassins associés à ces derniers indicateurs
+        const bassinsWithIndicateurs = await Promise.all(latestIndicators.map(async (indicator) => {
+            const bassin = await BassinModel.findById(indicator.bassin);
+            if (bassin) {
+                return {
+                    bassin: bassin.name,
+                    indicateurs: indicator
+                };
+            }
+            return null; // Si aucun bassin n'est trouvé, renvoyer null
+        }));
+
+        // Filtrer les éléments nuls avant de procéder
+        const filteredBassinsWithIndicateurs = bassinsWithIndicateurs.filter((item) => item !== null);
+
+        // Initialiser le compteur total des problèmes détectés
+        let totalIssuesCount = -1;
+
+        // Vérifier les indicateurs et compter les problèmes détectés pour chaque bassin
+        filteredBassinsWithIndicateurs.forEach(({ bassin, indicateurs }) => {
+            let issuesCount = 0;
+
+            if (indicateurs.pH < 5.5 || indicateurs.pH > 9 || (indicateurs.pH < 6.5 && indicateurs.pH >= 5.5) || (indicateurs.pH > 8 && indicateurs.pH <= 9)) {
+                issuesCount++;
+            }
+
+            if (indicateurs.salt >= 35 || (indicateurs.salt >= 25 && indicateurs.salt < 35) || indicateurs.salt < 5 || (indicateurs.salt < 1 && indicateurs.salt >= 5)) {
+                issuesCount++;
+            }
+
+            if (indicateurs.temperature < 14 || indicateurs.temperature > 45 || (indicateurs.temperature < 18 && indicateurs.temperature >= 14) || (indicateurs.temperature > 37 && indicateurs.temperature <= 45)) {
+                issuesCount++;
+            }
+
+            if (indicateurs.nitrate >= 8.0 || (indicateurs.nitrate >= 6.0 && indicateurs.nitrate < 8.0)) {
+                issuesCount++;
+            }
+
+            if (indicateurs.nitrite >= 0.8 || (indicateurs.nitrite >= 0.5 && indicateurs.nitrite < 0.8)) {
+                issuesCount++;
+            }
+
+            // Ajouter le nombre de problèmes de ce bassin au total
+            totalIssuesCount += issuesCount;
+        });
+
+        // Retourner le nombre total de problèmes détectés
+        return res.status(200).json({ totalIssuesCount });
     } catch (error) {
         console.error('Erreur lors de l\'affichage des alertes :', error);
         return res.status(500).json({ message: 'Erreur lors de la récupération des données' });

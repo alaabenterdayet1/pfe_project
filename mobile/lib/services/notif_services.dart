@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-class NotificationService {
-  final String baseUrl = 'http://10.0.2.2:8000'; // Remplacez localhost:8000 par l'URL de votre API
+const String baseUrl = 'http://10.0.2.2:8000'; // Remplacez par l'URL de votre API
 
+class NotificationService {
   Future<List<Alerte>> fetchAlertes() async {
     try {
       final response = await http.get(Uri.parse('$baseUrl/notifications/afficheAlerte'));
@@ -13,6 +13,21 @@ class NotificationService {
         return data.map((json) => Alerte.fromJson(json)).toList();
       } else {
         throw Exception('Échec de chargement des alertes');
+      }
+    } catch (error) {
+      throw Exception('Erreur de connexion : $error');
+    }
+  }
+
+  Future<int> fetchTotalIssuesCount() async {
+    try {
+      final response = await http.get(Uri.parse('$baseUrl/notifications/afficheAlerteNotif'));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        return data['totalIssuesCount'];
+      } else {
+        throw Exception('Échec de chargement du nombre total de problèmes');
       }
     } catch (error) {
       throw Exception('Erreur de connexion : $error');

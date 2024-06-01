@@ -219,8 +219,8 @@ export async function deleteBassin(req, res) {
       }
 
       // Vérifier si le bassin est protégé contre la suppression
-      if (existingBassin.name === "bassin1" || existingBassin.name === "bassin2") {
-          return res.status(400).json({ message: 'Les bassins "bassin1" et "bassin2" ne peuvent pas être supprimés.' });
+      if (existingBassin.name === "bassin1" || existingBassin.name === "bassin2"  || existingBassin.name === "bassin3") {
+          return res.status(400).json({ message: 'Vous ne peuvez pas suprrimer ce bassin.' });
       }
 
       // Vérifier si le nom fourni correspond au nom du bassin

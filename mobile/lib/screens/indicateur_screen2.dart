@@ -20,7 +20,7 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
   void initState() {
     super.initState();
     fetchIndicateurs('bassin1');
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 300), (timer) {
       fetchIndicateurs('bassin1');
     });
   }
@@ -294,7 +294,7 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
     Color statusColor = Colors.green;
     String statusText = 'Optimal';
 
-    if (nitrite > 0.4) {
+    if (nitrite > 0.5) {
       statusColor = Colors.red;
       statusText = 'High';
     }
@@ -313,7 +313,7 @@ class _IndicateurScreenState extends State<IndicateurScreen> {
     Color statusColor = Colors.green;
     String statusText = 'Optimal';
 
-    if (nitrate > 40) {
+    if (nitrate > 6.0) {
       statusColor = Colors.red;
       statusText = 'High';
     }

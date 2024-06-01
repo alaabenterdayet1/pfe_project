@@ -4,13 +4,37 @@ import 'package:mobile/screens/histroriques_screen2.dart';
 import 'package:mobile/screens/indicateur_screen2.dart';
 import 'package:mobile/screens/settings_screens/account_screen.dart';
 import 'package:mobile/screens/stastistic_screen/statistic_bar_screen/stastistique_bar_screen.dart';
-
+import 'package:badges/badges.dart' as badges;
+import '../services/notif_services.dart';
 import 'notification_screen.dart';
 
 
+class NavbarScreen extends StatefulWidget {
+  @override
+  _NavbarScreenState createState() => _NavbarScreenState();
+}
 
+class _NavbarScreenState extends State<NavbarScreen> {
+  int? _alertCount;
 
-class NavbarScreen extends StatelessWidget {
+  @override
+  void initState() {
+    super.initState();
+    _fetchAlertCount();
+  }
+
+  Future<void> _fetchAlertCount() async {
+    try {
+      final notificationService = NotificationService();
+      final alertCount = await notificationService.fetchTotalIssuesCount();
+      setState(() {
+        _alertCount = alertCount;
+      });
+    } catch (e) {
+      print('Erreur lors de la récupération du nombre d\'alertes: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -31,7 +55,7 @@ class NavbarScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => IndicateurScreen()), // Lien vers IndicateurScreen
+                  MaterialPageRoute(builder: (context) => IndicateurScreen()),
                 );
               },
             ),
@@ -41,7 +65,7 @@ class NavbarScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const StatisticsBarPage()), // Lien vers IndicateurScreen
+                  MaterialPageRoute(builder: (context) => const StatisticsBarPage()),
                 );
               },
             ),
@@ -51,17 +75,26 @@ class NavbarScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) =>   HistoriqueScreenPage()), // Lien vers IndicateurScreen
+                  MaterialPageRoute(builder: (context) => HistoriqueScreenPage()),
                 );
               },
             ),
             GButton(
               icon: Icons.notifications_active_sharp,
-              text: 'Alerts',
+              text: '',
+              leading: _alertCount != null
+                  ? badges.Badge(
+                badgeContent: Text(
+                  _alertCount.toString(),
+                  style: const TextStyle(color: Colors.white),
+                ),
+                child: const Icon(Icons.notifications_active_sharp, color: Colors.white),
+              )
+                  : const Icon(Icons.notifications_active_sharp, color: Colors.white),
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) =>  NotificationScreen()), // Lien vers IndicateurScreen
+                  MaterialPageRoute(builder: (context) => NotificationScreen()),
                 );
               },
             ),
@@ -71,7 +104,7 @@ class NavbarScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) =>  const AccountScreen()), // Lien vers IndicateurScreen
+                  MaterialPageRoute(builder: (context) => const AccountScreen()),
                 );
               },
             ),
