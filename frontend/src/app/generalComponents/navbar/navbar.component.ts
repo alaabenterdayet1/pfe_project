@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 import { ListenerService } from 'src/app/services/listener.service';
 
+
 @Component({
   selector: 'app-navbar',
   templateUrl: './navbar.component.html',
@@ -23,8 +24,9 @@ export class NavbarComponent implements OnInit {
     });
   }
   logout() {
+    console.log('logout')
     this.authService.logout();
     this.loggedIn = false;
-    this.router.navigate(['/']);
+    this.router.navigate(['/signin']);
   }
 }

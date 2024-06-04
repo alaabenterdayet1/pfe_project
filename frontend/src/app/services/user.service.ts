@@ -17,4 +17,8 @@ export class UserService {
   getUserById(id: string): Observable<User> {
     return this.http.get<User>(`${this.BaseUrl}/${id}`);
   }
+
+  deleteUserByID(id: string): Observable<User> {
+    return this.http.delete<User>(`${this.BaseUrl}/${id}`);
+  }
 }

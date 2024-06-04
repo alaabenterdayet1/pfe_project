@@ -3,6 +3,7 @@ import { AuthService } from 'src/app/services/auth.service';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ListenerService } from 'src/app/services/listener.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-signin',
@@ -33,7 +34,6 @@ export class SigninComponent {
           : '',
       password: this.form.value.password,
     };
-    console.log('test1');
     this.authService.login(body).subscribe(
       (res) => {
         console.log(res);
@@ -45,7 +45,14 @@ export class SigninComponent {
         }
       },
       (err) => {
-        console.log(err);
+        console.log(err)
+        Swal.fire({
+          title: 'Erreur!',
+          text: err.error.error.toString(),
+          icon: 'error',
+          showConfirmButton: false,
+          timer: 2000,
+        });
       }
     );
   }

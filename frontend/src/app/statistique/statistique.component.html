@@ -1,59 +1,46 @@
 <div class="page">
   <div class="row">
-    <div class="col-12">
+    <div class="col-4">
       <div class="dropdown">
-        <button
-          class="btn btn-secondary dropdown-toggle"
-          type="button"
-          id="dropdownMenu2"
-          data-toggle="dropdown"
-          aria-haspopup="true"
-          aria-expanded="false"
-        >
+        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenu2" data-toggle="dropdown"
+          aria-haspopup="true" aria-expanded="false">
           {{ selectedBassin?.bassin.name }}
         </button>
         <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
           <div *ngFor="let bassin of bassins">
-            <button
-              class="dropdown-item"
-              type="button"
-              (click)="selectBassin(bassin)"
-            >
+            <button class="dropdown-item" type="button" (click)="selectBassin(bassin)">
               {{ bassin?.bassin.name }}
             </button>
           </div>
         </div>
       </div>
     </div>
+    <div class="col-3">
+      <div class="form-group">
+        <input type="date" name="from" id="from" class="form-control" [(ngModel)]="dateFrom" (change)="selectBassin(selectedBassin)">
+      </div>
+      <div class="form-group">
+        <input type="date" name="to" id="to" class="form-control" [(ngModel)]="dateTo" (change)="selectBassin(selectedBassin)">
+      </div>
+    </div>
   </div>
   <div class="row">
-    <div
-      class="col-2 widget"
-      (click)="selectBassin(selectedBassin, 'temperature')"
-    >
+    <div class="col-2 widget" (click)="selectBassin(selectedBassin, 'temperature')">
       <div class="content">
         <div class="row">
           <div class="col-12 value">temperature</div>
           <div class="col-12 value">
-            {{ selectedBassin?.indicateurs?.temperature }}
+            {{ selectedBassin?.indicateurs?.temperature }} °C
           </div>
           <div class="col-12 value">
-            <span
-              class="critique"
-              *ngIf="
+            <span class="critique" *ngIf="
                 selectedBassin?.indicateurs?.temperature < 18 ||
                 selectedBassin?.indicateurs?.temperature > 40
-              "
-              >critique</span
-            >
-            <span
-              class="optimale"
-              *ngIf="
+              ">Critique</span>
+            <span class="optimale" *ngIf="
                 selectedBassin?.indicateurs?.temperature >= 18 &&
                 selectedBassin?.indicateurs?.temperature <= 40
-              "
-              >optimale</span
-            >
+              ">Optimale</span>
           </div>
         </div>
       </div>
@@ -65,7 +52,12 @@
           <div class="col-12 value">
             {{ selectedBassin?.indicateurs?.nitrate }}
           </div>
-          <div class="col-12 value">optimale</div>
+          <div class="col-12 value">
+            <span class="critique" *ngIf="selectedBassin?.indicateurs?.nitrate > 40">
+              Critique</span>
+            <span class="optimale" *ngIf="selectedBassin?.indicateurs?.nitrate <= 40">
+              Optimale</span>
+          </div>
         </div>
       </div>
     </div>
@@ -76,7 +68,12 @@
           <div class="col-12 value">
             {{ selectedBassin?.indicateurs?.nitrite }}
           </div>
-          <div class="col-12 value">optimale</div>
+          <div class="col-12 value">
+            <span class="critique" *ngIf="selectedBassin?.indicateurs?.nitrite > 0.2">
+              Critique</span>
+            <span class="optimale" *ngIf="selectedBassin?.indicateurs?.nitrite <= 0.2">
+              Optimale</span>
+          </div>
         </div>
       </div>
     </div>
@@ -87,7 +84,10 @@
           <div class="col-12 value">
             {{ selectedBassin?.indicateurs?.pH }}
           </div>
-          <div class="col-12 value">optimale</div>
+          <div class="col-12 value">
+            <span class="critique" *ngIf="selectedBassin?.indicateurs?.pH < 7.8">Critique</span>
+            <span class="optimale" *ngIf="selectedBassin?.indicateurs?.pH >= 7.8">Optimale</span>
+          </div>
         </div>
       </div>
     </div>
@@ -98,7 +98,11 @@
           <div class="col-12 value">
             {{ selectedBassin?.indicateurs?.salt }}
           </div>
-          <div class="col-12 value">optimale</div>
+          <div class="col-12 value">
+            <span class="critique" *ngIf="selectedBassin?.indicateurs?.salt > 100">
+              Critique</span>
+            <span class="optimale" *ngIf="selectedBassin?.indicateurs?.salt <= 100">Optimale</span>
+          </div>
         </div>
       </div>
     </div>
@@ -106,8 +110,14 @@
       <div class="content">
         <div class="row">
           <div class="col-12 value">Niveau</div>
-          <div class="col-12 value">-</div>
-          <div class="col-12 value">-</div>
+          <div class="col-12 value">
+            {{ selectedBassin?.indicateurs?.level }}
+          </div>
+          <div class="col-12 value">
+            <span class="critique" *ngIf="selectedBassin?.indicateurs?.level == 'danger'">
+              Critique</span>
+            <span class="optimale" *ngIf="selectedBassin?.indicateurs?.level != 'danger'">Optimale</span>
+          </div>
         </div>
       </div>
     </div>

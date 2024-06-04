@@ -1,1 +1,19 @@
-<p>add works!</p>
+<div class="container">
+  <form [formGroup]="form">
+    <div class="form-group">
+      <label for="name">Nom bassin:</label>
+      <input type="text" class="form-control" id="name" required formControlName="name" />
+    </div>
+    <div class="form-group">
+      <label for="status">Statut :</label>
+      <select name="statut" id="statut" formControlName="status" class="form-control">
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary" (click)="create()">
+      Créer
+    </button>
+  </form>
+</div>

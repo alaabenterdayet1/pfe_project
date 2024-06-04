@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
+<nav *ngIf="loggedIn" class="navbar navbar-expand-lg navbar-light bg-light">
   <a class="navbar-brand" href="#"
     ><img
       src="https://www.djerbaexplore.com/wp-content/uploads/elementor/thumbs/logoDjerbaExploreNew_hor-e1642681736114-pjai7d0ambm0rnavt19gvfdosq243ddflstwevwjuy.png"
@@ -21,10 +21,14 @@
         <a class="nav-link" routerLink="/dashboard">Accueil</a>
       </li>
       <li class="nav-item">
-        <a class="nav-link" routerLink="/">Bassins</a>
+        <a class="nav-link" routerLink="/bassins">Bassins</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/indicateurs">Indicateurs</a>
       </li>
       <li class="nav-item">
-        <a class="nav-link" routerLink="/">Statistiques</a>
+        <a class="nav-link" routerLink="/statistique">Statistiques</a>
       </li>
       <li class="nav-item">
         <a class="nav-link" routerLink="/users">Utilisateurs</a>

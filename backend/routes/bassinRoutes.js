@@ -1,5 +1,5 @@
 import express from 'express';
-import { getAllBassinsNames, addBassin, toggleBassinStatus,  getAllBassins, updateBassin, deleteBassin,verifyIndicateurs,getLastIndicateursByBassin,afficheAlerte } from '../controllers/bassinController.js';
+import { getAllBassinsNames, addBassin, toggleBassinStatus, getBassinById, getAllBassins, updateBassin, deleteBassin,verifyIndicateurs,getLastIndicateursByBassin,afficheAlerte, deleteBassinById } from '../controllers/bassinController.js';
 
 const router = express.Router();
 
@@ -13,6 +13,9 @@ router.post('/addBassin', addBassin);
 router.put('/toggleBassinStatus/:id', toggleBassinStatus);
 
 // Obtenir un bassin spécifique par son ID
+router.get('/getBassinById/:id',  getBassinById);
+
+// Obtenir tout les bassins
 router.get('/getAllBassins',  getAllBassins);
 
 // Mettre à jour un bassin spécifique par son ID
@@ -20,6 +23,9 @@ router.put('/updateBassin/:id', updateBassin);
 
 // Supprimer un bassin spécifique par son ID
 router.delete('/deleteBassin/:id', deleteBassin);
+
+// Supprimer un bassin par son ID
+router.delete('/deleteBassinById/:bassinId', deleteBassinById);
 
 // Vérifier les indicateurs pour chaque bassin
 router.get('/verifyIndicateurs/:id', verifyIndicateurs);

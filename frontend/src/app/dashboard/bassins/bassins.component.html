@@ -1,0 +1,26 @@
+<div class="container-fluid py-3">
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-3">
+        <div class="card-body d-flex align-items-center">
+          <div class="col-md-3"><b>Bassin</b></div>
+          <div class="col-md-3"><b>Statut</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngFor="let bassin of bassins">
+    <div class="col-12">
+      <div class="card mb-3">
+        <div class="card-body d-flex align-items-center">
+          <div class="col-md-3">
+            <h5 class="card-title mb-0">{{ bassin?.bassin?.name }}</h5>
+          </div>
+          <div class="col-md-3">
+            <p class="card-text mb-0">{{ bassin?.bassin?.status }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

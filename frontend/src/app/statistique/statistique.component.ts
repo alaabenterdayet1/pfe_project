@@ -16,10 +16,12 @@ export class StatistiqueComponent implements OnInit {
   sensors: any = [];
   values: any = [];
   dates: any = [];
+  dateFrom: any;
+  dateTo: any;
   constructor(
     private dashboardservice: DashboardService,
     public dialog: MatDialog
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getBassins();
@@ -29,8 +31,8 @@ export class StatistiqueComponent implements OnInit {
     this.dashboardservice.getlastIndicateursByBassin().subscribe((res) => {
       this.bassins = res;
       this.bassins.sort((a: any, b: any) => {
-        const nameA = a?.bassin?.name.toUpperCase();
-        const nameB = b?.bassin?.name.toUpperCase();
+        const nameA = a?.bassin?.name?.toUpperCase();
+        const nameB = b?.bassin?.name?.toUpperCase();
         return nameA < nameB ? -1 : nameA > nameB ? 1 : 0;
       });
       this.selectBassin(this.bassins[0]);
@@ -39,11 +41,30 @@ export class StatistiqueComponent implements OnInit {
   selectBassin(bassin: any, attribute = 'temperature') {
     this.selectedAttribute = attribute;
     this.selectedBassin = bassin;
-    console.log(this.selectedBassin);
     this.dashboardservice
       .getallIndicateursByBassin(bassin.bassin.name)
       .subscribe((res) => {
         this.sensors = res;
+        this.sensors = this.sensors.filter((sensor: any) => {
+          const sensorDate = new Date(sensor.indicateurs.createdAt);
+          const dateFrom = new Date(this.dateFrom);
+          const dateTo = new Date(this.dateTo);
+
+          sensorDate.setHours(0, 0, 0, 0);
+          dateFrom.setHours(0, 0, 0, 0);
+          dateTo.setHours(0, 0, 0, 0);
+
+          if (this.dateFrom && this.dateTo) {
+            return sensorDate >= dateFrom && sensorDate <= dateTo;
+          } else if (this.dateFrom) {
+            return sensorDate >= dateFrom;
+          }
+          else if (this.dateTo) {
+            return sensorDate <= dateTo;
+          }
+          return true;
+        });
+
         this.values = this.sensors.map((sensor: any) => {
           if (this.selectedAttribute == 'temperature')
             return sensor.indicateurs.temperature;
@@ -67,7 +88,6 @@ export class StatistiqueComponent implements OnInit {
         );
         const surfaceBorder =
           documentStyle.getPropertyValue('--surface-border');
-
         this.data = {
           labels: this.dates,
           datasets: [
@@ -112,9 +132,6 @@ export class StatistiqueComponent implements OnInit {
             },
           },
         };
-        console.log(this.values);
-        console.log(this.dates);
-        console.log(this.sensors);
       });
   }
   convertDate(isoDateString: any) {

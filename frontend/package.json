@@ -21,9 +21,13 @@
     "@angular/platform-browser-dynamic": "^16.2.0",
     "@angular/router": "^16.2.0",
     "chart.js": "^3.9.1",
+    "crypto": "^1.0.1",
+    "ngx-sweetalert2": "^0.2.7",
     "primeng": "^16.4.4",
     "rxjs": "~7.8.0",
+    "sweetalert2": "^11.11.0",
     "tslib": "^2.3.0",
+    "xlsx": "^0.18.5",
     "zone.js": "~0.13.0"
   },
   "devDependencies": {

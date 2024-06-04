@@ -1,0 +1,27 @@
+<div class="row content">
+  <div class="col-3">
+    <div class="dropdown">
+      <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenu2" data-toggle="dropdown"
+        aria-haspopup="true" aria-expanded="false">
+        {{ selectedAttribute }}
+      </button>
+      <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
+        <div *ngFor="let attribute of attributes">
+          <button class="dropdown-item" type="button" (click)="selectBassin(attribute)">
+            {{ attribute }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-9">
+    <div class="form-group">
+      <input type="date" name="date" id="date" class="form-control" [(ngModel)]="date" [max]="today"
+        (change)="selectBassin(selectedAttribute)" />
+    </div>
+
+  </div>
+  <div class="col-12">
+    <p-chart type="line" [data]="data" [options]="options" />
+  </div>
+</div>

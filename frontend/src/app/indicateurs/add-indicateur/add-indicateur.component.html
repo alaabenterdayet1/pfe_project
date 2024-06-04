@@ -1,0 +1,86 @@
+<div class="container">
+  <form [formGroup]="form">
+    <div class="form-group">
+      <label for="temperature">Temperature :</label>
+      <input
+        type="text"
+        class="form-control"
+        id="temperature"
+        required
+        formControlName="temperature"
+      />
+    </div>
+    <div class="form-group">
+      <label for="pH">PH :</label>
+      <input
+        type="pH"
+        class="form-control"
+        id="pH"
+        required
+        formControlName="pH"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="nitrate">nitrate :</label>
+      <input
+        type="nitrate"
+        class="form-control"
+        id="nitrate"
+        required
+        formControlName="nitrate"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="nitrite">Nitrite :</label>
+      <input
+        type="nitrite"
+        class="form-control"
+        id="nitrite"
+        required
+        formControlName="nitrite"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="salt">Salt :</label>
+      <input
+        type="salt"
+        class="form-control"
+        id="salt"
+        required
+        formControlName="salt"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="level">Level :</label>
+      <input
+        type="level"
+        class="form-control"
+        id="level"
+        required
+        formControlName="level"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="bassin">Bassin :</label>
+      <select
+        name="bassins"
+        id="bassins"
+        class="form-control"
+        formControlName="bassin"
+      >
+        <option *ngFor="let bassin of bassins" value="{{ bassin?._id }}">
+          {{ bassin?.name }}
+        </option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary" (click)="create()">
+      Créer
+    </button>
+  </form>
+</div>

@@ -1,0 +1,74 @@
+<div class="container-fluid py-3">
+  <div class="row">
+    <div class="col-12 add-bloc">
+      <button mat-raised-button color="green" (click)="exportIndicators()" class="green">
+        <mat-icon>description</mat-icon>
+        Export
+      </button>
+      <button mat-raised-button color="primary" routerLink="add" class="m-2">
+        <mat-icon>add</mat-icon>
+        Ajouter
+      </button>
+    </div>
+    <div class="col-12">
+      <div class="card mb-3">
+        <div class="card-body d-flex align-items-center">
+          <div class="col-md-1"><b>Temperature</b></div>
+          <div class="col-md-1"><b>Nitrate</b></div>
+          <div class="col-md-1"><b>Nitrite</b></div>
+          <div class="col-md-1"><b>Salt</b></div>
+          <div class="col-md-1"><b>Niveau</b></div>
+          <div class="col-md-1"><b>PH</b></div>
+          <div class="col-md-2"><b>Date</b></div>
+          <div class="col-md-1"><b>Bassin</b></div>
+          <div class="col-md-3 text-center"><b>Actions</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngFor="let indicateur of indicateurs">
+    <div class="col-12">
+      <div class="card mb-3">
+        <div class="card-body d-flex align-items-center">
+          <div class="col-md-1">
+            <h5 class="card-title mb-0">{{ indicateur?.indicateurs?.temperature }}</h5>
+          </div>
+          <div class="col-md-1">
+            <h5 class="card-title mb-0">{{ indicateur?.indicateurs?.nitrate }}</h5>
+          </div>
+          <div class="col-md-1">
+            <h5 class="card-title mb-0">{{ indicateur?.indicateurs?.nitrite }}</h5>
+          </div>
+          <div class="col-md-1">
+            <h5 class="card-title mb-0">{{ indicateur?.indicateurs?.salt }}</h5>
+          </div>
+          <div class="col-md-1">
+            <h5 class="card-title mb-0">{{ indicateur?.indicateurs?.niveau || "--" }}</h5>
+          </div>
+          <div class="col-md-1">
+            <p class="card-text mb-0">{{ indicateur?.indicateurs?.pH }}</p>
+          </div>
+          <div class="col-md-2">
+            <p class="card-text mb-0">{{ indicateur?.indicateurs?.createdAt | date : "fullDate"  }}</p>
+          </div>
+          <div class="col-md-1">
+            <h5 class="card-title mb-0">{{ indicateur?.bassin }}</h5>
+          </div>
+          <div class="col-md-3 text-center">
+            <button style="border: 0; box-shadow: none" mat-raised-button
+              routerLink="edit/{{ indicateur?.indicateurs?._id }}">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button style="border: 0; box-shadow: none" mat-raised-button
+              (click)="deleteIndicateur(indicateur?.indicateurs)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <mat-paginator [length]="totalIndicateurs" [pageSize]="pageSize" [pageSizeOptions]="[5, 10, 20]"
+    (page)="onPageChange($event)">
+  </mat-paginator>
+</div>

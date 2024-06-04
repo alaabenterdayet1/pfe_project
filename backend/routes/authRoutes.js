@@ -1,5 +1,5 @@
 import express from 'express';
-import { register, login, verifyUser, generateOTP ,verifyOTP,createResetSession,updateUserPassword,resetPassword , getUserDetails} from '../controllers/authController.js';
+import { register, login, verifyUser, generateOTP ,verifyOTP,createResetSession,updateUserPassword,resetPassword , getUserDetails, sendCode, registerFrontend} from '../controllers/authController.js';
 import { Auth, localVariables } from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
@@ -8,8 +8,10 @@ const router = express.Router();
 
 //post routes
 router.route('/register').post(register); // register route
+router.route('/registerFrontend').post(registerFrontend); // register route
 router.route('/login').post( login); // login route
 router.route('/verifyUser').get(verifyUser); // verify user route
+router.route('/sendCode').post(sendCode); // verify user route
 
 
 
