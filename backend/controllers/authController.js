@@ -4,6 +4,9 @@ import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 import axios from 'axios'; // Import axios for making HTTP requests
 import otpGenerator from 'otp-generator';
+import crypto from 'crypto';
+
+import nodemailer from "nodemailer";
 dotenv.config();
 // Validate email using Abstract API
 async function validateEmail(email) {
@@ -13,7 +16,7 @@ async function validateEmail(email) {
     } catch (error) {
         throw new Error("Email validation failed");
     }
-    
+
 
 }
 //register
@@ -68,6 +71,69 @@ export async function register(req, res) {
         res.status(500).send({ error: error.message });
     }
 }
+
+export async function registerFrontend(req, res) {
+    try {
+        const { username, password, repassword, profile, email } = req.body;
+
+
+        if (password !== repassword) {
+            return res.status(400).send({ error: "Passwords do not match" });
+        }
+
+        // Vérification de la longueur minimale du mot de passe
+        if (password.length < 8) {
+            return res.status(400).send({ error: "Password must be at least 8 characters long" });
+        }
+
+        // Vérification de la complexité du mot de passe (mélange de lettres et de chiffres)
+        const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
+        if (!passwordRegex.test(password)) {
+            return res.status(400).send({ error: "Password must contain at least one letter and one number" });
+        }
+
+        const existingUser = await UserModel.findOne({ username });
+        if (existingUser) {
+            return res.status(400).send({ error: "Username already exists" });
+        }
+
+        const existingEmail = await UserModel.findOne({ email });
+        if (existingEmail) {
+            return res.status(400).send({ error: "Email already exists" });
+        }
+        // Validate email using Abstract API
+        const emailValidationResult = await validateEmail(email);
+        if (emailValidationResult.deliverability !== 'DELIVERABLE') {
+            return res.status(400).send({ error: "Invalid email" });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const newUser = new UserModel({
+            username,
+            password: hashedPassword,
+            email,
+            profile
+        });
+
+        await newUser.save();
+
+        const token = jwt.sign({
+            userId: newUser._id,
+            username: newUser.username,
+            role: newUser.role
+        }, process.env.JWT_SECRET, { expiresIn: "24h" });
+
+        return res.status(200).send({
+            msg: "Register Successful!",
+            username: newUser.username,
+            token,
+            userId: newUser._id,
+        });
+    } catch (error) {
+        res.status(500).send({ error: error.message });
+    }
+}
 //login
 export async function login(req, res) {
     const { email, username, password } = req.body;
@@ -88,7 +154,8 @@ export async function login(req, res) {
         // create jwt token
         const token = jwt.sign({
             userId: user._id,
-            username: user.username
+            username: user.username,
+            role: user.role
         }, process.env.JWT_SECRET, { expiresIn: "24h" });
 
         return res.status(200).send({
@@ -97,7 +164,7 @@ export async function login(req, res) {
             token,
             userId: user._id,
         });
-      
+
 
     } catch (error) {
         res.status(500).send({ error: error.message });
@@ -142,17 +209,17 @@ export async function verifyUser(req, res, next) {
 
 
 /** GET: http://localhost:8080/api/user/example123 */
-export async function getUser(req,res){
-    
+export async function getUser(req, res) {
+
     const { username } = req.params;
 
     try {
-        
-        if(!username) return res.status(501).send({ error: "Invalid Username"});
 
-        UserModel.findOne({ username }, function(err, user){
-            if(err) return res.status(500).send({ err });
-            if(!user) return res.status(501).send({ error : "Couldn't Find the User"});
+        if (!username) return res.status(501).send({ error: "Invalid Username" });
+
+        UserModel.findOne({ username }, function (err, user) {
+            if (err) return res.status(500).send({ err });
+            if (!user) return res.status(501).send({ error: "Couldn't Find the User" });
 
             /** remove password from user */
             // mongoose return unnecessary data with object so convert it into json
@@ -162,7 +229,7 @@ export async function getUser(req,res){
         })
 
     } catch (error) {
-        return res.status(404).send({ error : "Cannot Find User Data"});
+        return res.status(404).send({ error: "Cannot Find User Data" });
     }
 
 }
@@ -189,7 +256,6 @@ body: {
 export async function updateUserPassword(req, res) {
     try {
         const { userId } = req.user;
-
         if (!userId) {
             return res.status(401).send({ error: "User Not Found" });
         }
@@ -255,29 +321,29 @@ export async function updateUserPassword(req, res) {
 
 //code otp generator
 //http://localhost:8000/auth/generateOTP?username=alaa
-export async function generateOTP(req,res){
-    req.app.locals.OTP = await otpGenerator.generate(6, { lowerCaseAlphabets: false, upperCaseAlphabets: false, specialChars: false})
+export async function generateOTP(req, res) {
+    req.app.locals.OTP = await otpGenerator.generate(6, { lowerCaseAlphabets: false, upperCaseAlphabets: false, specialChars: false })
     res.status(201).send({ code: req.app.locals.OTP })
 }
 //verify otp
 //http://localhost:8000/auth/verifyOTP?username=alaa&code=318229
-export async function verifyOTP(req,res){
+export async function verifyOTP(req, res) {
     const { code } = req.query;
-    if(parseInt(req.app.locals.OTP) === parseInt(code)){
+    if (parseInt(req.app.locals.OTP) === parseInt(code)) {
         req.app.locals.OTP = null; // reset the OTP value
         req.app.locals.resetSession = true; // start session for reset password
-        return res.status(201).send({ msg: 'Verify Successsfully!'})
+        return res.status(201).send({ msg: 'Verify Successsfully!' })
     }
-    return res.status(400).send({ error: "Invalid OTP"});
+    return res.status(400).send({ error: "Invalid OTP" });
 }
 // successfully redirect user when OTP is valid
 /** GET: http://localhost:8000/auth/createResetSession */
-export async function createResetSession(req,res){
-    if(req.app.locals.resetSession){
-         return res.status(201).send({ flag : req.app.locals.resetSession})
+export async function createResetSession(req, res) {
+    if (req.app.locals.resetSession) {
+        return res.status(201).send({ flag: req.app.locals.resetSession })
     }
-    return res.status(440).send({error : "Session expired!"})
- }
+    return res.status(440).send({ error: "Session expired!" })
+}
 //reset password
 //http://localhost:8000/auth/resetPassword?username=alaa&password=a2387777&repassword=a2387777
 export async function resetPassword(req, res) {
@@ -363,5 +429,65 @@ export async function getUserDetails(req, res) {
         return res.status(200).send({ username: user.username, role: user.role });
     } catch (error) {
         return res.status(500).send({ error: error.message });
+    }
+}
+
+export async function sendCode(req, res, next) {
+    try {
+        let { email } = req.method == "GET" ? req.query : req.body;
+        // Check if either username or email is provided
+        if (!email) {
+            return res.status(400).send({ error: "Email is required!" });
+        }
+        // Check if email exists
+        if (email) {
+            let existByEmail = await UserModel.findOne({
+                email
+            });
+            if (!existByEmail) {
+                return res.status(400).send({ error: "L'email n'existe pas!" });
+            }
+        }
+        var transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                user: "bt.ahmed.prod@gmail.com",
+                pass: "tqrxlsywqlflkwrz"
+            }
+        });
+        // Set up email data
+        const generatedPassword = crypto.randomBytes(Math.ceil(16 / 2))
+            .toString('hex') // Convert to hexadecimal format
+            .slice(0, 16);
+
+        const hashedPassword = await bcrypt.hash(generatedPassword, 10);
+
+        // Mettre à jour le mot de passe dans la base de données
+        const result = await UserModel.updateOne({ email }, { password: hashedPassword });
+
+
+
+        const mailOptions = {
+            from: "bt.ahmed.prod@gmail.com", // sender address
+            to: email, // list of receivers
+            subject: "Récupération du mot de passe", // Subject line
+            text: "Boonjour, votre nouvelle mot de passe est : " + generatedPassword // plain text body
+        };
+
+        if (result.nModified !== 1) {
+            transporter.sendMail(mailOptions, (error, info) => {
+                if (error) {
+                    return console.log(error);
+                }
+                console.log("Message sent: %s", info.messageId);
+                console.log("Preview URL: %s", nodemailer.getTestMessageUrl(info));
+                return res.status(200).send({ msg: "Un email a été envoyé contenant la nouvelle mot de passe" });
+            });
+        } else {
+            return res.status(500).send({ error: "Un erreur" });
+        }
+
+    } catch (error) {
+        return res.status(500).send({ error: error.toString() });
     }
 }

@@ -1,0 +1,22 @@
+<div class="container">
+    <div class="d-flex justify-content-between my-3">
+        <h2>Utilisateurs</h2>
+    </div>
+    <div style="max-height: 600px; overflow-y: auto">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Nom d'utilisateur</th>
+                    <th scope="col">Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let user of users">
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

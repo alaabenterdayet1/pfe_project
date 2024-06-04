@@ -1,0 +1,40 @@
+<div class="row">
+    <div class="col-3 widget" *ngFor="let bassin of bassins">
+        <div class="centered">
+            <span class="bassin">{{ bassin?.bassin?.name }}</span>
+        </div>
+        <div class="content">
+            <div class="row">
+                <div class="col-6 ">
+                    <span class="label">Temperature : </span>
+                    <span class="value">{{ bassin?.indicateurs?.temperature + " °C" || "--" }} </span>
+                </div>
+                <div class="col-6 ">
+                    <span class="label">Nitrate : </span>
+                    <span class="value">{{ bassin?.indicateurs?.nitrate || "--" }}</span>
+                </div>
+                <div class="col-6 ">
+                    <span class="label">Nitrite : </span>
+                    <span class="value">{{ bassin?.indicateurs?.nitrite || "--"}}</span>
+                </div>
+
+                <div class="col-6 ">
+                    <span class="label">Salt : </span>
+                    <span class="value">{{ bassin?.indicateurs?.salt || "--" }}</span>
+                </div>
+                <div class="col-6 ">
+                    <span class="label">Niveau : </span>
+                    <span class="value">{{ bassin?.indicateurs?.niveau || "--"}}</span>
+                </div>
+                <div class="col-6 ">
+                    <span class="label">PH : </span>
+                    <span class="value">{{ bassin?.indicateurs?.pH || "--" }}</span>
+                </div>
+
+
+
+
+            </div>
+        </div>
+    </div>
+</div>

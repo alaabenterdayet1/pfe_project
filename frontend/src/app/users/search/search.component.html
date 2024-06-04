@@ -1,7 +1,7 @@
 <div class="container">
   <div class="d-flex justify-content-between my-3">
     <h2>Gestion des utilisateurs</h2>
-    <button class="btn btn-warning">Ajouter</button>
+    <button class="btn btn-primary" routerLink="add">Ajouter</button>
   </div>
   <div style="max-height: 600px; overflow-y: auto">
     <table class="table table-striped">
@@ -17,13 +17,10 @@
           <td>{{ user.username }}</td>
           <td>{{ user.email }}</td>
           <td>
-            <button
-              class="btn btn-primary"
-              routerLink="/users/update/{{ user._id }}"
-            >
-              modifier
+            <button class="btn btn-warning" routerLink="/users/update/{{ user._id }}">
+            Modifier
             </button>
-            <button class="btn btn-danger">supprimer</button>
+            <button class="btn btn-danger m-1" (click)="deleteUser(user._id)">Supprimer</button>
           </td>
         </tr>
       </tbody>

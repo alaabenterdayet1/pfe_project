@@ -82,7 +82,7 @@ export async function toggleBassinStatus(req, res) {
         }
 
         // Mettre à jour le statut du bassin
-        bassin.status = !bassin.status;
+        bassin.status = bassin.status == 'active' ? 'inactive' : 'active'
 
         // Enregistrer les modifications dans la base de données
         const updatedBassin = await bassin.save();
@@ -121,11 +121,11 @@ export async function getAllBassinsNames(req, res) {
 export async function addBassin(req, res) {
     try {
         // Vérifier si le nom du bassin existe déjà dans la base de données
-        const existingBassin = await BassinModel.findOne({ name: req.body.name });
+        const existingBassin = await BassinModel.findOne({ name: { $regex: new RegExp(req.body.name, 'i') } });
 
         if (existingBassin) {
             // Si le nom du bassin existe déjà, renvoyer un message d'erreur
-            return res.status(400).json({ message: 'Le nom du bassin existe déjà.' });
+            return res.status(400).json({ error: 'Le nom du bassin existe déjà.' });
         }
 
         // Créer une nouvelle instance du modèle Bassin avec les données fournies dans le corps de la requête
@@ -370,4 +370,67 @@ export async function afficheAlerte(req, res) {
         console.error('Erreur lors de l\'affichage des alertes :', error);
         return res.status(500).json({ message: 'Erreur lors de la récupération des données' });
     }
+}
+
+
+export async function deleteBassinById(req, res) {
+  try {
+    const { bassinId } = req.params;
+
+    // Recherche tous les indicateurs qui ont le bassinId passé en paramètre
+    const indicateurs = await IndicateurModel.find({ bassin: bassinId });
+    if (indicateurs.length > 0) {
+      // Vérifier si des indicateurs sont associés à ce bassin
+      return res.status(400).json({
+        message:
+          "Il existe des indicateurs associés à ce bassin, suppression annulée.",
+      });
+    }
+
+    // Vérifier si le bassin existe
+    const existingBassin = await BassinModel.findById(bassinId);
+    if (!existingBassin) {
+      return res.status(404).json({ message: "Bassin introuvable." });
+    }
+
+    // Vérifier si le bassin est protégé contre la suppression
+    if (
+      existingBassin.name === "bassin1" ||
+      existingBassin.name === "bassin2"
+    ) {
+      return res.status(400).json({
+        message:
+          'Les bassins "bassin1" et "bassin2" ne peuvent pas être supprimés.',
+      });
+    }
+
+    // Supprimer le bassin
+    const deletedBassin = await BassinModel.findByIdAndDelete(bassinId);
+    res.json({
+      message: "Le bassin a été supprimé avec succès.",
+      bassin: deletedBassin,
+    });
+  } catch (error) {
+    console.error("Erreur lors de la suppression du bassin :", error);
+    res.status(500).json({
+      message: "Une erreur est survenue lors de la suppression du bassin.",
+    });
+  }
+}
+
+export async function getBassinById(req, res) {
+  try {
+    const { id } = req.params;
+    console.log(id);
+    // Récupérer tous les bassins de la base de données
+    const bassin = await BassinModel.findById(id);
+
+    // Renvoyer les bassins au format JSON
+    res.json(bassin);
+  } catch (error) {
+    console.error("Erreur lors de la récupération des bassins :", error);
+    res.status(500).json({
+      message: "Une erreur est survenue lors de la récupération des bassins.",
+    });
+  }
 }

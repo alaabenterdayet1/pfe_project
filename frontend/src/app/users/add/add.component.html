@@ -1,1 +1,34 @@
-<p>add works!</p>
+<div class="container">
+    <form [formGroup]="form">
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" class="form-control" id="username" required formControlName="username" />
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" class="form-control" id="email" required formControlName="email" />
+        </div>
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" class="form-control" id="password" required formControlName="password" />
+        </div>
+        <div class="form-group">
+            <label for="password">Confirm Password:</label>
+            <input type="password" class="form-control" id="repassword" required formControlName="repassword" />
+        </div>
+        <div class="form-group">
+            <label for="role">Role :</label>
+            <select name="role" id="role" class="form-control" formControlName="role">
+                <option value="admin">
+                    Admin
+                </option>
+                <option value="user">
+                    User
+                </option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary" (click)="signup()">
+            Créer
+        </button>
+    </form>
+</div>

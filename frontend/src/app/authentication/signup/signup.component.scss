@@ -1,0 +1,87 @@
+body,
+html {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f1f1f1;
+}
+
+.main-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 80%;
+    height: 80%;
+    background-color: white;
+   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+
+
+.signin-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 95vh;
+    /* Full viewport height */
+
+}
+
+.row {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+.col-6 {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.img-fluid {
+    // width: 100%;
+    // height: 100%;
+    // object-fit:scale-down
+    border:2px solid lightgray;
+    border-radius: 10px;
+}
+
+form {
+    width: 100%;
+    max-width: 400px;
+    padding: 20px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+}
+
+.button-group {
+    display: flex;
+    justify-content: space-between;
+}
+
+button {
+    width: 48%;
+}
+
+.forgot {
+    display: block;
+    margin-top: 10px;
+    text-align: right;
+}

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { sendEmail } from '../emailService.js';
 
 const indicateurSchema = new mongoose.Schema({
   temperature: {
@@ -27,6 +28,21 @@ const indicateurSchema = new mongoose.Schema({
   },
   bassin: { type: mongoose.Schema.Types.ObjectId, ref: 'Bassin' }
 }, { timestamps: true });
+
+indicateurSchema.post('save', function (doc) {
+  const emailText = `
+    A new document has been added:
+    Temperature: ${doc.temperature}
+    pH: ${doc.pH}
+    Nitrate: ${doc.nitrate}
+    Nitrite: ${doc.nitrite}
+    Salt: ${doc.salt}
+    Level: ${doc.level}
+    Bassin: ${doc.bassin}
+    CreatedAt: ${doc.createdAt}
+  `;
+  sendEmail('ihebferjani0100@gmail.com', 'New Indicator Document Added', emailText);
+});
 
 const IndicateurModel = mongoose.model("Indicateur", indicateurSchema);
 

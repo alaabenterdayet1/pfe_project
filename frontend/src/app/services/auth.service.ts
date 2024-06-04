@@ -12,7 +12,7 @@ export class AuthService {
   user: any;
 
   BASE_PATH = environment.apiBaseUrl;
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient,private router:Router) { }
 
   loggedIn() {
     //const helper = new JwtHelperService();
@@ -22,15 +22,15 @@ export class AuthService {
   }
 
   registerUser(user: any): Observable<any> {
-    return this.http.post<any>(this.BASE_PATH + '/auth/register', user);
+    return this.http.post<any>(this.BASE_PATH + '/auth/registerFrontend', user);
   }
 
   login(cordonnes: any): Observable<any> {
     return this.http.post<any>(this.BASE_PATH + '/auth/login', cordonnes);
   }
 
-  getProfile(): Observable<any> {
-    return this.http.get<any>(this.BASE_PATH + '/users/profile');
+  sendCode(body: any): Observable<any> {
+    return this.http.post<any>(this.BASE_PATH + '/auth/sendCode', body);
   }
 
   getRole() {
@@ -66,23 +66,14 @@ export class AuthService {
     this.authToken = null;
     this.user = null;
     localStorage.clear();
+    this.router.navigate(['/signin']);
   }
   getToken() {
     return localStorage.getItem('id_token');
   }
 
-  savePassword(body: any): Observable<any> {
-    return this.http.post<any>(this.BASE_PATH + '/users/savePassword', body);
+  updatePassword(body: any): Observable<any> {
+    return this.http.put<any>(this.BASE_PATH + '/auth/updateUser', body);
   }
 
-  checkPassword(body: any): Observable<any> {
-    return this.http.post<any>(this.BASE_PATH + '/users/checkPassword', body);
-  }
-
-  checkPasswordAvailability(body: any): Observable<any> {
-    return this.http.post<any>(
-      this.BASE_PATH + '/users/checkPasswordAvailability',
-      body
-    );
-  }
 }
