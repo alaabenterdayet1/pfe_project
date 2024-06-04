@@ -132,6 +132,24 @@ class AuthService {
   }
 
   // Autres fonctions ici...
+  static Future<void> sendCode(String email) async {
+    try {
+      final response = await http.post(
+        Uri.parse(baseUrl + 'sendCode'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email}),
+      );
+
+      if (response.statusCode == 200) {
+        print('Email sent successfully.');
+      } else {
+        final errorMessage = jsonDecode(response.body)['error'];
+        throw Exception(errorMessage);
+      }
+    } catch (error) {
+      throw Exception('An error occurred while sending the code: $error');
+    }
+  }
 
 }
 
