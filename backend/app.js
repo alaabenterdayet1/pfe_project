@@ -54,25 +54,28 @@ const watchBassinCollection = () => {
             const newDoc = change.fullDocument;
             let text = '';
             if (newDoc.level == 'danger') {
-                text += `The level is dangerous \n`
+                text += `Le niveau est dangereux \n`
             }
-            if (newDoc.temperature > 30) {
-                text += `Temperature is too high \n`
+            if (newDoc.temperature > 40) {
+                text += `Temperature est trés élevée \n`
             }
-            if (newDoc.pH > 8) {
-                text += `pH is too high \n`
+            if (newDoc.temperature < 18) {
+                text += `Température est trop basse \n`
             }
-            if (newDoc.nitrate > 50) {
-                text += `Nitrate is too high \n`
+            if (newDoc.pH > 7.8) {
+                text += `pH est élevé \n`
             }
-            if (newDoc.nitrite > 50) {
-                text += `Nitrite is too high \n`
+            if (newDoc.nitrate > 40) {
+                text += `Nitrate est trés élevée \n`
             }
-            if (newDoc.salt > 50) {
-                text += `Salt is too high \n`
+            if (newDoc.nitrite > 0.2) {
+                text += `Nitrite est trés élevée \n`
+            }
+            if (newDoc.salt > 100) {
+                text += `Taux de sel est trés élevée \n`
             }
             if (text != '')
-                sendEmail('bt.ahmed.prod@gmail.com', 'Alerte indciateur', text);
+                sendEmail('bt.ahmed.prod@gmail.com', 'Alerte indicéateur', text);
         }
     });
 

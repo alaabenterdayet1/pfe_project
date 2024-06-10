@@ -18,6 +18,7 @@ export class StatistiqueComponent implements OnInit {
   dates: any = [];
   dateFrom: any;
   dateTo: any;
+  today: any = new Date().toISOString().split('T')[0];
   constructor(
     private dashboardservice: DashboardService,
     public dialog: MatDialog

@@ -55,7 +55,7 @@ export class EditBassinComponent {
       (err) => {
         Swal.fire({
           title: "Erreur!",
-          text: err.error.error,
+          text: err.error.message,
           icon: "error",
           showConfirmButton: false,
           timer: 2000

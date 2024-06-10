@@ -31,10 +31,13 @@
         <a class="nav-link" routerLink="/statistique">Statistiques</a>
       </li>
       <li class="nav-item">
-        <a class="nav-link" routerLink="/users">Utilisateurs</a>
+        <a class="nav-link" routerLink="/users" *ngIf="isAdmin()">Utilisateurs</a>
       </li>
     </ul>
     <ul class="navbar-nav ml-auto">
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/account">Changer mot de passe</a>
+      </li>
       <li class="nav-item" *ngIf="loggedIn">
         <a class="nav-link logout-button" (click)="logout()" style="color: red">
           <i class="fas fa-power-off"></i>

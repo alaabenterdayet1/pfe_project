@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { User } from 'src/app/models/user.model';
 import { AuthService } from 'src/app/services/auth.service';
 import { UserService } from 'src/app/services/user.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-update',
@@ -23,7 +24,7 @@ export class UpdateComponent implements OnInit {
     newPassword: new FormControl(),
     oldPassword: new FormControl(),
     rePassword: new FormControl(),
-    email: new FormControl()
+    email: new FormControl({ value: '', disabled: true })
   });
 
   ngOnInit(): void {
@@ -42,8 +43,22 @@ export class UpdateComponent implements OnInit {
   updateUserData() {
     this.authService.updatePassword(this.form.value).subscribe((res) => {
       console.log(res);
+      Swal.fire({
+        title: "Succés!",
+        text: "Le mot de passe a été modifié avec succés.",
+        icon: "success",
+        showConfirmButton: false,
+        timer: 2000
+      });
     }, (err) => {
       console.log(err);
+      Swal.fire({
+        title: "erreur!",
+        text: err.error.error,
+        icon: "error",
+        showConfirmButton: false,
+        timer: 2000
+      });
     });
   }
 

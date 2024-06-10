@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 export class DashboardService {
   BASE_PATH = environment.apiBaseUrl;
 
-  private apiKey = 'd0d6542c55d131ffa3837949821e879d'; // Replace with your OpenWeatherMap API key
+  private apiKey = '3ff86336912ed5c36dc90529e09fef02'; // Replace with your OpenWeatherMap API key
   private apiUrl = 'https://api.openweathermap.org/data/2.5/weather';
 
   constructor(private http: HttpClient) { }

@@ -7,28 +7,47 @@
             <div class="row">
                 <div class="col-6 ">
                     <span class="label">Temperature : </span>
-                    <span class="value">{{ bassin?.indicateurs?.temperature + " °C" || "--" }} </span>
+                    <span class="value"
+                        [ngStyle]="{'color': (bassin?.indicateurs?.temperature > 40 || bassin?.indicateurs?.temperature < 18) ? 'red' : 'green'}">
+                        {{ bassin?.indicateurs?.temperature + ' °C' || '--' }}
+                    </span>
+
                 </div>
                 <div class="col-6 ">
                     <span class="label">Nitrate : </span>
-                    <span class="value">{{ bassin?.indicateurs?.nitrate || "--" }}</span>
+                    <span class="value"
+                        [ngStyle]="{'color': (bassin?.indicateurs?.nitrate> 40) ? 'red' : 'green'}">
+                        {{ bassin?.indicateurs?.nitrate || '--' }}
+                    </span>
                 </div>
                 <div class="col-6 ">
                     <span class="label">Nitrite : </span>
-                    <span class="value">{{ bassin?.indicateurs?.nitrite || "--"}}</span>
+                    <span class="value"
+                        [ngStyle]="{'color': (bassin?.indicateurs?.nitrite > 0.2) ? 'red' : 'green'}">
+                        {{ bassin?.indicateurs?.nitrite || '--' }}
+                    </span>
                 </div>
 
                 <div class="col-6 ">
                     <span class="label">Salt : </span>
-                    <span class="value">{{ bassin?.indicateurs?.salt || "--" }}</span>
+                    <span class="value"
+                        [ngStyle]="{'color': (bassin?.indicateurs?.salt > 100) ? 'red' : 'green'}">
+                        {{ bassin?.indicateurs?.salt || '--' }}
+                    </span>
                 </div>
                 <div class="col-6 ">
                     <span class="label">Niveau : </span>
-                    <span class="value">{{ bassin?.indicateurs?.niveau || "--"}}</span>
+                    <span class="value"
+                        [ngStyle]="{'color': (bassin?.indicateurs?.niveau == 'danger') ? 'red' : 'green'}">
+                        {{ bassin?.indicateurs?.niveau || '--' }}   
+                    </span>
                 </div>
                 <div class="col-6 ">
                     <span class="label">PH : </span>
-                    <span class="value">{{ bassin?.indicateurs?.pH || "--" }}</span>
+                    <span class="value"
+                        [ngStyle]="{'color': (bassin?.indicateurs?.pH < 7.8) ? 'red' : 'green'}">
+                        {{ bassin?.indicateurs?.pH || '--' }}
+                    </span>
                 </div>
 
 

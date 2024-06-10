@@ -471,7 +471,7 @@ export async function sendCode(req, res, next) {
             from: "bt.ahmed.prod@gmail.com", // sender address
             to: email, // list of receivers
             subject: "Récupération du mot de passe", // Subject line
-            text: "Boonjour, votre nouvelle mot de passe est : " + generatedPassword // plain text body
+            text: "Bonjour, votre nouvelle mot de passe est : " + generatedPassword // plain text body
         };
 
         if (result.nModified !== 1) {

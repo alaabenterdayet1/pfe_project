@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { SensorModalComponent } from 'src/app/modals/sensor-modal/sensor-modal.component';
+import { AuthService } from 'src/app/services/auth.service';
 import { BassinService } from 'src/app/services/bassin.service';
 import { DashboardService } from 'src/app/services/dashboard.service';
 import Swal from 'sweetalert2';
@@ -16,7 +17,8 @@ export class ManageBassinsComponent {
   constructor(
     private dashboardservice: DashboardService,
     private bassinservice: BassinService,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    public authService: AuthService
   ) { }
 
   ngOnInit(): void {
@@ -95,4 +97,9 @@ export class ManageBassinsComponent {
       console.log(`Dialog result: ${result}`);
     });
   }
+  isadmin() {
+    return this.authService.getRole() == 'admin';
+  }
+
+
 }

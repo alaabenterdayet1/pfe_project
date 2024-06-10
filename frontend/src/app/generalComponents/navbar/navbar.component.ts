@@ -2,6 +2,7 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 import { ListenerService } from 'src/app/services/listener.service';
+import Swal from 'sweetalert2';
 
 
 @Component({
@@ -25,8 +26,25 @@ export class NavbarComponent implements OnInit {
   }
   logout() {
     console.log('logout')
-    this.authService.logout();
-    this.loggedIn = false;
-    this.router.navigate(['/signin']);
+    Swal.fire({
+      title: "Confirmer",
+      text: "Etes-vous sûr de vouloir déconnecter?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Oui!"
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.authService.logout();
+        this.loggedIn = false;
+        this.router.navigate(['/signin']);
+      }
+    });
   }
+
+  isAdmin() {
+    return this.authService.getRole() == 'admin';
+  }
+
 }

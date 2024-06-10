@@ -1,36 +1,36 @@
 <div *ngIf="weatherData" class="weather-component">
-  <div class="row">
+  <div class="row d-flex">
     <div class="col-md-12 text-center mb-4">
-      <h4>Temperature in {{ weatherData.name }}</h4>
+      <h4>Température actuelle à {{ weatherData.name }}</h4>
     </div>
-    <div class="col-md-3">
-      <div class="card text-center">
+    <div class="col-md-3 d-flex">
+      <div class="card text-center flex-fill">
         <div class="card-body">
-          <h5 class="card-title">Temperature</h5>
+          <h5 class="card-title">Température</h5>
           <p class="card-text display-4">{{ weatherData.main.temp }}°C</p>
         </div>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="card text-center">
+    <div class="col-md-3 d-flex">
+      <div class="card text-center flex-fill">
         <div class="card-body">
-          <h5 class="card-title">Feels Like</h5>
+          <h5 class="card-title">Ressentie</h5>
           <p class="card-text display-4">{{ weatherData.main.feels_like }}°C</p>
         </div>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="card text-center">
+    <div class="col-md-3 d-flex">
+      <div class="card text-center flex-fill">
         <div class="card-body">
-          <h5 class="card-title">Weather</h5>
-          <p class="card-text display-4">{{ weatherData.weather[0].description }}</p>
+          <h5 class="card-title">Météo</h5>
+          <p class="card-text display-4">{{ getTranslatedDescription(weatherData.weather[0].description) }}</p>
         </div>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="card text-center">
+    <div class="col-md-3 d-flex">
+      <div class="card text-center flex-fill">
         <div class="card-body">
-          <h5 class="card-title">Humidity</h5>
+          <h5 class="card-title">Humidité</h5>
           <p class="card-text display-4">{{ weatherData.main.humidity }}%</p>
         </div>
       </div>

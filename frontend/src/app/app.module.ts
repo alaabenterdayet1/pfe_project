@@ -6,7 +6,6 @@ import { AppComponent } from './app.component';
 import { SignupComponent } from './authentication/signup/signup.component';
 import { NavbarComponent } from './generalComponents/navbar/navbar.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SidebarComponent } from './generalComponents/sidebar/sidebar.component';
 import { FooterComponent } from './generalComponents/footer/footer.component';
 import { SearchComponent } from './users/search/search.component';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
@@ -18,7 +17,6 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SensorModalComponent } from './modals/sensor-modal/sensor-modal.component';
 import { MatDialogModule } from '@angular/material/dialog';
 import { AddComponent } from './users/add/add.component';
-import { DeleteComponent } from './bassins/delete/delete.component';
 import { StatistiqueComponent } from './statistique/statistique.component';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -38,6 +36,8 @@ import { WeatherComponent } from './dashboard/weather/weather.component';
 import { ForgotPasswordComponent } from './authentication/forgot-password/forgot-password.component';
 import { TokenInterceptor } from './services/token.interceptor';
 import { CounterCardsComponent } from './dashboard/counter-cards/counter-cards.component';
+import { AccountComponent } from './account/account.component';
+
 
 
 @NgModule({
@@ -45,7 +45,6 @@ import { CounterCardsComponent } from './dashboard/counter-cards/counter-cards.c
     AppComponent,
     SignupComponent,
     NavbarComponent,
-    SidebarComponent,
     FooterComponent,
     SearchComponent,
     UpdateComponent,
@@ -54,7 +53,6 @@ import { CounterCardsComponent } from './dashboard/counter-cards/counter-cards.c
     SensorModalComponent,
     AddComponent,
     AddBassinComponent,
-    DeleteComponent,
     StatistiqueComponent,
     CounterCardsComponent,
     ManageBassinsComponent,
@@ -67,6 +65,7 @@ import { CounterCardsComponent } from './dashboard/counter-cards/counter-cards.c
     DashboardUsersComponent,
     WeatherComponent,
     ForgotPasswordComponent,
+    AccountComponent,
   ],
   imports: [
     BrowserModule,

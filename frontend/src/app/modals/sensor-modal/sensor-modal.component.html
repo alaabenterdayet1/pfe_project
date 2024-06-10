@@ -20,6 +20,7 @@
         <td>{{ sensor?.indicateurs?.nitrite }}</td>
         <td>{{ sensor?.indicateurs?.pH }}</td>
         <td>{{ sensor?.indicateurs?.salt }}</td>
+        <td>{{ sensor?.indicateurs?.level || "--"}}</td>
         <td>{{ sensor?.indicateurs?.createdAt | date : "fullDate" }}</td>
       </tr>
     </tbody>

@@ -17,4 +17,20 @@ export class WeatherComponent {
       console.log(this.weatherData)
     });
   }
+  weatherDescriptionTranslations: { [key: string]: string } = {
+    'clear sky': 'ciel dégagé',
+    'few clouds': 'quelques nuages',
+    'scattered clouds': 'nuages dispersés',
+    'broken clouds': 'nuages fragmentés',
+    'shower rain': 'averse de pluie',
+    'rain': 'pluie',
+    'thunderstorm': 'orage',
+    'snow': 'neige',
+    'mist': 'brume',
+    'overcast clouds': 'nuages couverts',
+  };
+
+  getTranslatedDescription(description: string): string {
+    return this.weatherDescriptionTranslations[description] || description;
+  }
 }

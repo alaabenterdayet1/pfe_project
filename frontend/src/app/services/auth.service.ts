@@ -76,4 +76,9 @@ export class AuthService {
     return this.http.put<any>(this.BASE_PATH + '/auth/updateUser', body);
   }
 
+  isAdmin()
+  {
+    return this.user?.role === 'admin';
+  }
+
 }

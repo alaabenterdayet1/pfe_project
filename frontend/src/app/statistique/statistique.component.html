@@ -17,10 +17,10 @@
     </div>
     <div class="col-3">
       <div class="form-group">
-        <input type="date" name="from" id="from" class="form-control" [(ngModel)]="dateFrom" (change)="selectBassin(selectedBassin)">
+        <input type="date" name="from" id="from" class="form-control" [(ngModel)]="dateFrom" [max]="today" (change)="selectBassin(selectedBassin)">
       </div>
       <div class="form-group">
-        <input type="date" name="to" id="to" class="form-control" [(ngModel)]="dateTo" (change)="selectBassin(selectedBassin)">
+        <input type="date" name="to" id="to" class="form-control" [(ngModel)]="dateTo" [max]="today" (change)="selectBassin(selectedBassin)">
       </div>
     </div>
   </div>
@@ -124,7 +124,7 @@
   </div>
   <div class="row">
     <div class="col-12">
-      <p-chart type="line" [data]="data" [options]="options" />
+      <p-chart type="line" [data]="data" [options]="options"/>
     </div>
   </div>
 </div>

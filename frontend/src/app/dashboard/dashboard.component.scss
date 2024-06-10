@@ -2,6 +2,7 @@
     border: 1px solid lightgray;
     border-radius: 10px;
     box-shadow: 1px 1px 10px lightgray;
+    flex: 1;
 }
 
 .widget {
@@ -11,3 +12,22 @@
 .dashboard{
     margin:50px 0 50px 0;
 }
+
+.d-flex {
+    display: flex;
+  }
+  
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+  
+  .flex-fill {
+    flex: 1 1 auto;
+  }
+  
+  .widget {
+    display: flex;
+    flex-direction: column;
+  }
+  
+ 

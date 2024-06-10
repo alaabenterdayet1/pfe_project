@@ -9,12 +9,15 @@ export class TokenInterceptor implements HttpInterceptor {
     // Get the token from localStorage
     const token = localStorage.getItem('id_token');
 
-    // Clone the request to add the new header.
-    const clonedRequest = req.clone({
+    // Check if the request URL is for the weather API
+    const isWeatherApiRequest = req.url.includes('api.openweathermap.org');
+
+    // Clone the request to add the new header, conditionally adding the Authorization header
+    const clonedRequest = isWeatherApiRequest ? req : req.clone({
       headers: req.headers.set('Authorization', `Bearer ${token}`)
     });
 
-    // Pass on the cloned request instead of the original request.
+    // Pass on the cloned request instead of the original request
     return next.handle(clonedRequest);
   }
 }

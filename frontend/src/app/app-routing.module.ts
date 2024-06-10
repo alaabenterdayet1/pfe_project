@@ -15,6 +15,7 @@ import { AddIndicateurComponent } from './indicateurs/add-indicateur/add-indicat
 import { EditIndicateurComponent } from './indicateurs/edit-indicateur/edit-indicateur.component';
 import { AddComponent } from './users/add/add.component';
 import { ForgotPasswordComponent } from './authentication/forgot-password/forgot-password.component';
+import { AccountComponent } from './account/account.component';
 
 const routes: Routes = [
   {
@@ -41,16 +42,19 @@ const routes: Routes = [
   {
     path: 'users',
     component: SearchComponent,
-    data: { loggedIn: true, expectedRole: ['user', 'admin'] },
+    data: { loggedIn: true, expectedRole: ['admin'] },
     canActivate: [AuthGuardService],
   },
   {
     path: 'users/add',
     component: AddComponent,
-    data: { loggedIn: true, expectedRole: ['user', 'admin'] },
+    data: { loggedIn: true, expectedRole: ['admin'] },
     canActivate: [AuthGuardService],
   },
-  { path: 'users/update/:id', component: UpdateComponent },
+  { path: 'users/update/:id', component: UpdateComponent, 
+    data: { loggedIn: true, expectedRole: ['admin'] },
+    canActivate: [AuthGuardService],
+  },
   {
     path: 'dashboard',
     component: DashboardComponent,
@@ -103,8 +107,19 @@ const routes: Routes = [
     data: { loggedIn: true, expectedRole: ['user', 'admin'] },
     canActivate: [AuthGuardService],
   },
+  {
+    path: 'account',
+    component: AccountComponent,
+    data: { loggedIn: true, expectedRole: ['user', 'admin'] },
+    canActivate: [AuthGuardService],
+  },
+
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: '**', redirectTo: 'dashboard' },
+
+  
+
+
 ];
 
 @NgModule({
